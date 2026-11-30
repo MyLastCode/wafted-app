@@ -54,7 +54,9 @@ export default function Button({
         {
           backgroundColor: palette.bg,
           borderColor: palette.border,
-          borderWidth: variant === "primary" || variant === "soft" ? 0 : 1,
+          // Same border on every variant (transparent on filled ones), so
+          // filled and outline buttons side by side are the same height.
+          borderWidth: 1,
           paddingVertical: small ? 7 : 14,
           paddingHorizontal: small ? 14 : 20,
           borderRadius: small ? 18 : variant === "soft" ? radii.lg : radii.pill,
@@ -71,10 +73,15 @@ export default function Button({
         <View style={styles.row}>
           {icon}
           <Text
+            // One line; shrink a little rather than wrap in tight rows.
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.85}
             style={{
               color: palette.fg,
               fontSize: small ? 13 : 16,
               fontWeight: "600",
+              flexShrink: 1,
             }}
           >
             {title}
@@ -87,5 +94,5 @@ export default function Button({
 
 const styles = StyleSheet.create({
   base: { alignItems: "center", justifyContent: "center" },
-  row: { flexDirection: "row", alignItems: "center", gap: 8 },
+  row: { flexDirection: "row", alignItems: "center", gap: 6, maxWidth: "100%" },
 });

@@ -1,4 +1,4 @@
-import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
+import { Feather, Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
 import { collection, getDocs, query, where } from "firebase/firestore";
 import { useCallback, useState } from "react";
@@ -289,14 +289,15 @@ export default function CollectionScreen() {
                   title="Edit Profile"
                   variant="outline"
                   onPress={() => router.push("/profile")}
-                  style={{ paddingVertical: 12 }}
+                  style={styles.actionButton}
                 />
               </View>
               <View style={{ flex: 1 }}>
                 <Button
-                  title="+ Add Fragrance"
+                  title="Add Fragrance"
                   onPress={() => router.push("/add-fragrance")}
-                  style={{ paddingVertical: 12 }}
+                  style={styles.actionButton}
+                  icon={<Feather name="plus" size={18} color={colors.onAccent} />}
                 />
               </View>
               <Pressable
@@ -530,6 +531,8 @@ function createStyles(colors: ThemeColors) {
       gap: 10,
       marginBottom: 20,
     },
+    // Equal halves: same height and padding on both buttons.
+    actionButton: { paddingVertical: 12, paddingHorizontal: 12 },
     shareButton: {
       width: 46,
       borderRadius: 23,
