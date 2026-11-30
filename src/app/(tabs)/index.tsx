@@ -6,6 +6,7 @@ import {
   Alert,
   Dimensions,
   FlatList,
+  Pressable,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -23,7 +24,12 @@ import { auth, db } from "../../../firebaseConfig";
 import FragranceImage from "../../components/FragranceImage";
 import MyPostRow from "../../components/MyPostRow";
 import { PressableScale } from "../../components/PressableScale";
+import { MilestoneCelebration } from "../../components/MilestoneCelebration";
 import { ProfileStats } from "../../components/ProfileStats";
+import {
+  ShareProfileSheet,
+  ShareProfileTarget,
+} from "../../components/ShareProfileSheet";
 import { SkeletonBlock } from "../../components/SkeletonBlock";
 import Avatar from "../../components/ui/Avatar";
 import Button from "../../components/ui/Button";
@@ -31,6 +37,7 @@ import { fonts } from "../../constants/fonts";
 import { ThemeColors } from "../../constants/theme";
 import { useTheme } from "../../context/ThemeContext";
 import { deletePostWithComments } from "../../lib/deleteAccount";
+import { milestoneToCelebrate } from "../../lib/milestones";
 import {
   fetchCollection,
   Fragrance,
@@ -107,6 +114,9 @@ export default function CollectionScreen() {
   // Only show the skeleton when there is nothing cached yet.
   const [loading, setLoading] = useState(!initial);
   const [refreshing, setRefreshing] = useState(false);
+  // Collection size to celebrate (5, 10, 25...), or null when there's none.
+  const [milestone, setMilestone] = useState<number | null>(null);
+  const [shareTarget, setShareTarget] = useState<ShareProfileTarget | null>(null);
 
   const { colors } = useTheme();
   const styles = createStyles(colors);
@@ -117,6 +127,8 @@ export default function CollectionScreen() {
       if (data) {
         setFragrances(data.fragrances);
         setProfile(data.profile);
+        const reached = await milestoneToCelebrate(data.fragrances.length);
+        if (reached) setMilestone(reached);
       }
     } catch (error) {
       console.error("Error loading collection:", error);
@@ -197,170 +209,205 @@ export default function CollectionScreen() {
   }
 
   return (
-    <FlatList
-      style={styles.container}
-      data={visibleFragrances}
-      keyExtractor={(item) => item.id}
-      refreshControl={
-        <RefreshControl
-          refreshing={refreshing}
-          onRefresh={handleRefresh}
-          tintColor={colors.accent}
-          colors={[colors.accent]}
-        />
-      }
-      numColumns={GRID_COLUMNS}
-      columnWrapperStyle={
-        visibleFragrances.length > 0
-          ? { gap: GRID_GAP, marginBottom: GRID_GAP }
-          : undefined
-      }
-      contentContainerStyle={styles.listContent}
-      ListHeaderComponent={
-        <Animated.View entering={FadeIn.duration(400)}>
-          <View style={styles.profileRow}>
-            <Avatar
-              name={profile?.displayName}
-              photoURL={profile?.photoURL}
-              size={80}
-            />
-            <View style={styles.profileStats}>
-              <Text style={styles.displayName} numberOfLines={1}>
-                {profile?.displayName || "Add your name"}
+    <>
+      <FlatList
+        style={styles.container}
+        data={visibleFragrances}
+        keyExtractor={(item) => item.id}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+            tintColor={colors.accent}
+            colors={[colors.accent]}
+          />
+        }
+        numColumns={GRID_COLUMNS}
+        columnWrapperStyle={
+          visibleFragrances.length > 0
+            ? { gap: GRID_GAP, marginBottom: GRID_GAP }
+            : undefined
+        }
+        contentContainerStyle={styles.listContent}
+        ListHeaderComponent={
+          <Animated.View entering={FadeIn.duration(400)}>
+            <View style={styles.profileRow}>
+              <Avatar
+                name={profile?.displayName}
+                photoURL={profile?.photoURL}
+                size={80}
+              />
+              <View style={styles.profileStats}>
+                <Text style={styles.displayName} numberOfLines={1}>
+                  {profile?.displayName || "Add your name"}
+                </Text>
+              </View>
+            </View>
+
+            <View style={{ marginBottom: 16 }}>
+              <ProfileStats
+                fragranceCount={fragrances.length}
+                followerCount={profile?.followerCount ?? 0}
+                followingCount={profile?.followingCount ?? 0}
+                colors={colors}
+                onPressFollowers={() => openFollowList("followers")}
+                onPressFollowing={() => openFollowList("following")}
+              />
+            </View>
+
+            {profile?.bio ? (
+              <Text style={styles.bio}>{profile.bio}</Text>
+            ) : (
+              <Text style={styles.bioPlaceholder}>
+                Add a short bio to introduce your collection.
               </Text>
+            )}
+
+            <View style={styles.actionRow}>
+              <View style={{ flex: 1 }}>
+                <Button
+                  title="Edit Profile"
+                  variant="outline"
+                  onPress={() => router.push("/profile")}
+                  style={{ paddingVertical: 12 }}
+                />
+              </View>
+              <View style={{ flex: 1 }}>
+                <Button
+                  title="+ Add Fragrance"
+                  onPress={() => router.push("/add-fragrance")}
+                  style={{ paddingVertical: 12 }}
+                />
+              </View>
+              <Pressable
+                style={({ pressed }) => [
+                  styles.shareButton,
+                  pressed && { opacity: 0.85 },
+                ]}
+                onPress={() => {
+                  const uid = auth.currentUser?.uid;
+                  if (!uid) return;
+                  setShareTarget({
+                    userId: uid,
+                    displayName: profile?.displayName,
+                    photoURL: profile?.photoURL,
+                  });
+                }}
+                accessibilityRole="button"
+                accessibilityLabel="Share profile"
+              >
+                <Ionicons name="qr-code-outline" size={20} color={colors.text} />
+              </Pressable>
             </View>
-          </View>
 
-          <View style={{ marginBottom: 16 }}>
-            <ProfileStats
-              fragranceCount={fragrances.length}
-              followerCount={profile?.followerCount ?? 0}
-              followingCount={profile?.followingCount ?? 0}
-              colors={colors}
-              onPressFollowers={() => openFollowList("followers")}
-              onPressFollowing={() => openFollowList("following")}
-            />
-          </View>
-
-          {profile?.bio ? (
-            <Text style={styles.bio}>{profile.bio}</Text>
-          ) : (
-            <Text style={styles.bioPlaceholder}>
-              Add a short bio to introduce your collection.
-            </Text>
-          )}
-
-          <View style={styles.actionRow}>
-            <View style={{ flex: 1 }}>
-              <Button
-                title="Edit Profile"
-                variant="outline"
-                onPress={() => router.push("/profile")}
-                style={{ paddingVertical: 12 }}
-              />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Button
-                title="+ Add Fragrance"
-                onPress={() => router.push("/add-fragrance")}
-                style={{ paddingVertical: 12 }}
-              />
-            </View>
-          </View>
-
-          {fragrances.length > 0 ? (
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.filterRow}
-              style={styles.filterScroll}
-            >
-              <Chip
-                label="All"
-                selected={filter === "all"}
-                onPress={() => setFilter("all")}
-              />
-              {SCENT_FAMILIES.map((f) => (
+            {fragrances.length > 0 ? (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.filterRow}
+                style={styles.filterScroll}
+              >
                 <Chip
-                  key={f.key}
-                  label={f.label}
-                  dotColor={f.dotColor}
-                  selected={filter === f.key}
-                  onPress={() => setFilter(f.key)}
+                  label="All"
+                  selected={filter === "all"}
+                  onPress={() => setFilter("all")}
                 />
-              ))}
-            </ScrollView>
-          ) : (
-            <View style={styles.gridDivider} />
-          )}
-        </Animated.View>
-      }
-      ListEmptyComponent={
-        fragrances.length > 0 ? (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyText}>
-              No{" "}
-              {SCENT_FAMILIES.find((f) => f.key === filter)?.label.toLowerCase()}{" "}
-              fragrances in your collection yet.
-            </Text>
-          </View>
-        ) : (
-        <View style={styles.emptyState}>
-          <View style={styles.emptyIcon}>
-            <Ionicons name="flask-outline" size={36} color={colors.accent} />
-          </View>
-          <Text style={styles.emptyTitle}>Your collection is empty</Text>
-          <Text style={styles.emptyText}>
-            Add your first fragrance to start building your collection.
-          </Text>
-        </View>
-        )
-      }
-      renderItem={({ item, index }) => (
-        <Animated.View
-          entering={FadeInDown.delay(Math.min(index, 12) * 50).duration(350)}
-          style={styles.gridItem}
-        >
-          <PressableScale onPress={() => router.push(`/detail/${item.id}`)}>
-            <FragranceImage uri={item.photoURL} style={styles.gridImage} />
-            <Text style={styles.gridName} numberOfLines={1}>
-              {item.name}
-            </Text>
-          </PressableScale>
-        </Animated.View>
-      )}
-      ListFooterComponent={
-        myPosts.length > 0 ? (
-          <View style={styles.postsSection}>
-            <View style={styles.postsHeader}>
-              <Text style={styles.postsTitle}>My Posts</Text>
-              <Text style={styles.postsCount}>
-                {myPosts.length} {myPosts.length === 1 ? "post" : "posts"}
+                {SCENT_FAMILIES.map((f) => (
+                  <Chip
+                    key={f.key}
+                    label={f.label}
+                    dotColor={f.dotColor}
+                    selected={filter === f.key}
+                    onPress={() => setFilter(f.key)}
+                  />
+                ))}
+              </ScrollView>
+            ) : (
+              <View style={styles.gridDivider} />
+            )}
+          </Animated.View>
+        }
+        ListEmptyComponent={
+          fragrances.length > 0 ? (
+            <View style={styles.emptyState}>
+              <Text style={styles.emptyText}>
+                No{" "}
+                {SCENT_FAMILIES.find((f) => f.key === filter)?.label.toLowerCase()}{" "}
+                fragrances in your collection yet.
               </Text>
             </View>
-            <View style={{ gap: 12 }}>
-              {myPosts.map((post) => (
-                <MyPostRow
-                  key={post.id}
-                  caption={post.caption}
-                  photoURL={post.photoURLs?.[0] ?? null}
-                  photoCount={post.photoURLs?.length ?? 0}
-                  commentCount={post.commentCount ?? 0}
-                  onPress={() => router.push(`/post/${post.id}`)}
-                  onEdit={() =>
-                    router.push({
-                      pathname: "/new-post",
-                      params: { postId: post.id },
-                    })
-                  }
-                  onDelete={() => handleDeletePost(post)}
-                />
-              ))}
+          ) : (
+          <View style={styles.emptyState}>
+            <View style={styles.emptyIcon}>
+              <Ionicons name="flask-outline" size={36} color={colors.accent} />
             </View>
+            <Text style={styles.emptyTitle}>Your collection is empty</Text>
+            <Text style={styles.emptyText}>
+              Add your first fragrance to start building your collection.
+            </Text>
           </View>
-        ) : undefined
-      }
-    />
+          )
+        }
+        renderItem={({ item, index }) => (
+          <Animated.View
+            entering={FadeInDown.delay(Math.min(index, 12) * 50).duration(350)}
+            style={styles.gridItem}
+          >
+            <PressableScale onPress={() => router.push(`/detail/${item.id}`)}>
+              <FragranceImage
+                uri={item.photoURL}
+                name={item.name}
+                brand={item.brand}
+                style={styles.gridImage}
+              />
+              <Text style={styles.gridName} numberOfLines={1}>
+                {item.name}
+              </Text>
+            </PressableScale>
+          </Animated.View>
+        )}
+        ListFooterComponent={
+          myPosts.length > 0 ? (
+            <View style={styles.postsSection}>
+              <View style={styles.postsHeader}>
+                <Text style={styles.postsTitle}>My Posts</Text>
+                <Text style={styles.postsCount}>
+                  {myPosts.length} {myPosts.length === 1 ? "post" : "posts"}
+                </Text>
+              </View>
+              <View style={{ gap: 12 }}>
+                {myPosts.map((post) => (
+                  <MyPostRow
+                    key={post.id}
+                    caption={post.caption}
+                    photoURL={post.photoURLs?.[0] ?? null}
+                    photoCount={post.photoURLs?.length ?? 0}
+                    commentCount={post.commentCount ?? 0}
+                    onPress={() => router.push(`/post/${post.id}`)}
+                    onEdit={() =>
+                      router.push({
+                        pathname: "/new-post",
+                        params: { postId: post.id },
+                      })
+                    }
+                    onDelete={() => handleDeletePost(post)}
+                  />
+                ))}
+              </View>
+            </View>
+          ) : undefined
+        }
+      />
+      <MilestoneCelebration
+        milestone={milestone}
+        onClose={() => setMilestone(null)}
+      />
+      <ShareProfileSheet
+        target={shareTarget}
+        isSelf
+        onClose={() => setShareTarget(null)}
+      />
+    </>
   );
 }
 
@@ -401,6 +448,14 @@ function createStyles(colors: ThemeColors) {
       flexDirection: "row",
       gap: 10,
       marginBottom: 20,
+    },
+    shareButton: {
+      width: 46,
+      borderRadius: 23,
+      borderWidth: 1,
+      borderColor: colors.border,
+      alignItems: "center",
+      justifyContent: "center",
     },
     filterScroll: { marginHorizontal: -20, marginBottom: 14 },
     filterRow: { paddingHorizontal: 20, gap: 8, alignItems: "center" },

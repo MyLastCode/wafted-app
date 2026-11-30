@@ -15,11 +15,13 @@ import {
   View,
 } from "react-native";
 import { auth, db } from "../../../firebaseConfig";
+import FragranceImage from "../../components/FragranceImage";
 import Button from "../../components/ui/Button";
 import Chip from "../../components/ui/Chip";
 import TextField from "../../components/ui/TextField";
 import { gradientFor, radii, ThemeColors } from "../../constants/theme";
 import { useTheme } from "../../context/ThemeContext";
+import { bottleArtFor } from "../../lib/bottleArt";
 import { uploadImage } from "../../lib/cloudinary";
 
 // Extra detail pulled from the catalog entry this fragrance was added from.
@@ -191,6 +193,8 @@ export default function FragranceDetailScreen() {
       <Pressable onPress={handlePickImage} disabled={!isOwner}>
         {photoURL ? (
           <Image source={{ uri: photoURL }} style={styles.hero} resizeMode="cover" />
+        ) : bottleArtFor(brand, name) ? (
+          <FragranceImage name={name} brand={brand} style={styles.hero} />
         ) : (
           <LinearGradient
             colors={gradientFor(name || brand || "fragrance")}

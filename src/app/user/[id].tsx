@@ -14,7 +14,6 @@ import {
   Animated,
   Dimensions,
   FlatList,
-  Image,
   Pressable,
   StyleSheet,
   Text,
@@ -23,7 +22,9 @@ import {
 import { auth, db } from "../../../firebaseConfig";
 import { AnimatedPressable } from "../../components/AnimatedPressable";
 import { FadeInItem } from "../../components/FadeInItem";
+import FragranceImage from "../../components/FragranceImage";
 import { ProfileStats } from "../../components/ProfileStats";
+import { ShareProfileSheet } from "../../components/ShareProfileSheet";
 import { SkeletonBlock } from "../../components/SkeletonBlock";
 import Avatar from "../../components/ui/Avatar";
 import { fonts } from "../../constants/fonts";
@@ -36,6 +37,7 @@ import { loadBlockedIds, unblockUser } from "../../lib/moderation";
 type Fragrance = {
   id: string;
   name: string;
+  brand?: string;
   photoURL?: string | null;
 };
 
@@ -61,6 +63,7 @@ export default function UserProfileScreen() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const [isBlocked, setIsBlocked] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const isSelf = id === auth.currentUser?.uid;
 
   // After blocking from here, leave their profile.
@@ -248,7 +251,19 @@ export default function UserProfileScreen() {
                   </Text>
                 </AnimatedPressable>
               </View>
-            ) : isSelf ? null : (
+            ) : isSelf ? (
+              <View style={styles.actionRow}>
+                <AnimatedPressable
+                  style={[styles.followButton, styles.followButtonActive]}
+                  onPress={() => setSharing(true)}
+                  scaleTo={0.95}
+                >
+                  <Text style={[styles.followButtonText, styles.followButtonTextActive]}>
+                    Share Profile
+                  </Text>
+                </AnimatedPressable>
+              </View>
+            ) : (
               <View style={styles.actionRow}>
                 <AnimatedPressable
                   style={[
@@ -278,6 +293,14 @@ export default function UserProfileScreen() {
                 </AnimatedPressable>
                 <Pressable
                   style={styles.moreButton}
+                  onPress={() => setSharing(true)}
+                  accessibilityRole="button"
+                  accessibilityLabel="Share profile"
+                >
+                  <Ionicons name="qr-code-outline" size={19} color={colors.text} />
+                </Pressable>
+                <Pressable
+                  style={styles.moreButton}
                   onPress={openMenu}
                   accessibilityRole="button"
                   accessibilityLabel="More options"
@@ -304,17 +327,12 @@ export default function UserProfileScreen() {
               accessibilityRole="button"
               accessibilityLabel={item.name}
             >
-              {item.photoURL ? (
-                <Image source={{ uri: item.photoURL }} style={styles.gridImage} />
-              ) : (
-                <View style={styles.gridImagePlaceholder}>
-                  <Ionicons
-                    name="flask-outline"
-                    size={22}
-                    color={colors.tertiaryText}
-                  />
-                </View>
-              )}
+              <FragranceImage
+                uri={item.photoURL}
+                name={item.name}
+                brand={item.brand}
+                style={styles.gridImage}
+              />
               <Text style={styles.gridName} numberOfLines={1}>
                 {item.name}
               </Text>
@@ -323,6 +341,15 @@ export default function UserProfileScreen() {
         )}
       />
       {menu.sheet}
+      <ShareProfileSheet
+        target={
+          sharing && id
+            ? { userId: id, displayName: profile?.displayName, photoURL: profile?.photoURL }
+            : null
+        }
+        isSelf={isSelf}
+        onClose={() => setSharing(false)}
+      />
     </>
   );
 }
@@ -401,15 +428,6 @@ function createStyles(colors: ThemeColors) {
       width: GRID_ITEM_SIZE,
       height: GRID_ITEM_SIZE,
       borderRadius: 12,
-    },
-    gridImagePlaceholder: {
-      width: GRID_ITEM_SIZE,
-      height: GRID_ITEM_SIZE,
-      borderRadius: 12,
-      borderWidth: 1,
-      borderColor: colors.divider,
-      alignItems: "center",
-      justifyContent: "center",
     },
     gridName: {
       fontSize: 11,

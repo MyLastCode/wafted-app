@@ -90,7 +90,8 @@ export async function unblockUser(userId: string) {
 export type ReportTarget =
   | { type: "post"; postId: string; targetUserId: string }
   | { type: "comment"; postId: string; commentId: string; targetUserId: string }
-  | { type: "user"; targetUserId: string };
+  | { type: "user"; targetUserId: string }
+  | { type: "story"; storyId: string; targetUserId: string };
 
 export const REPORT_REASONS = [
   "Spam or scam",
@@ -109,6 +110,7 @@ export async function submitReport(target: ReportTarget, reason: string) {
     // `"postId" in target` checks whether this kind of report has a post.
     postId: "postId" in target ? target.postId : null,
     commentId: target.type === "comment" ? target.commentId : null,
+    storyId: target.type === "story" ? target.storyId : null,
     reason,
     status: "open",
     createdAt: serverTimestamp(),

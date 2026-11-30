@@ -17,6 +17,7 @@ import {
     View,
 } from "react-native";
 import { auth, db } from "../../firebaseConfig";
+import SocialSignInButtons from "../components/SocialSignInButtons";
 import Button from "../components/ui/Button";
 import TextField from "../components/ui/TextField";
 import { authErrorMessage } from "../lib/authErrors";
@@ -159,6 +160,8 @@ export default function SignUpScreen() {
         </View>
 
         <Button title="Sign Up" onPress={handleSignUp} loading={loading} />
+
+        <SocialSignInButtons />
 
         <Text
           style={[styles.toggle, { color: colors.accent }]}

@@ -5,6 +5,7 @@ import { signInWithEmailAndPassword } from "firebase/auth";
 import { useState } from "react";
 import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 import { auth } from "../../firebaseConfig";
+import SocialSignInButtons from "../components/SocialSignInButtons";
 import Button from "../components/ui/Button";
 import TextField from "../components/ui/TextField";
 import { useTheme } from "../context/ThemeContext";
@@ -86,6 +87,8 @@ export default function LoginScreen() {
         </Text>
 
         <Button title="Log In" onPress={handleLogin} loading={loading} />
+
+        <SocialSignInButtons />
 
         <Text
           style={[styles.toggle, { color: colors.accent }]}

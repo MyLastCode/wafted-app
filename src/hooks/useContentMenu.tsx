@@ -17,6 +17,7 @@ const TARGET_NOUN: Record<ReportTarget["type"], string> = {
   post: "post",
   comment: "comment",
   user: "collector",
+  story: "story",
 };
 
 // The "…" menu for content someone else made: Report, Block, plus any
@@ -102,5 +103,8 @@ export function useContentMenu(onBlocked?: (userId: string) => void) {
 
   const sheet = <ActionSheet config={config} onClose={() => setConfig(null)} />;
 
-  return { open, openOptions, sheet };
+  // True while the menu is showing (e.g. so a story can pause behind it).
+  const isOpen = config !== null;
+
+  return { open, openOptions, sheet, isOpen };
 }

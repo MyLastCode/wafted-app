@@ -44,3 +44,6 @@ yarn-error.*
 # Firebase CLI
 firebase-debug.log
 firestore-debug.log
+
+# Firebase CLI deploy cache
+.firebase/

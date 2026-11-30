@@ -4,17 +4,18 @@ import {
   Inter_700Bold,
   useFonts,
 } from "@expo-google-fonts/inter";
-import { Stack, useRouter, useSegments } from "expo-router";
+import { Href, Stack, usePathname, useRouter, useSegments } from "expo-router";
 import * as NativeSplash from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { onAuthStateChanged, User } from "firebase/auth";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { auth } from "../../firebaseConfig";
 import { SettingsButton } from "../components/SettingsButton";
 import SplashScreen from "../components/SplashScreen";
 import { ThemeProvider, useTheme } from "../context/ThemeContext";
 import { clearBlockedCache } from "../lib/moderation";
+import { loadCatalog } from "../services/catalogCache";
 import { clearCollectionCache } from "../services/collectionCache";
 import { clearFeedCache, fetchFeed } from "../services/feedCache";
 
@@ -27,12 +28,20 @@ const PUBLIC_ROUTES = new Set(["login", "signup", "terms", "forgot-password"]);
 // Opened from the password-reset email; usable whether or not anyone is
 // signed in on this device, so the auth redirects leave it alone.
 const OPEN_ROUTES = new Set(["reset-password"]);
+// Shared profile links (src/app/u/[id].tsx). If one is opened before the
+// person has signed in, it's remembered and opened once they have.
+const RESUMABLE_ROUTES = new Set(["u", "user"]);
+
+// A profile opened from a link still gets a back button to the tabs.
+export const unstable_settings = { anchor: "(tabs)" };
 
 function RootLayoutNav() {
   const [user, setUser] = useState<User | null>(null);
   const [initializing, setInitializing] = useState(true);
   const router = useRouter();
   const segments = useSegments();
+  const pathname = usePathname();
+  const pendingLink = useRef<string | null>(null);
   const { theme, colors } = useTheme();
 
   const [fontsLoaded] = useFonts({
@@ -46,6 +55,8 @@ function RootLayoutNav() {
       setUser(firebaseUser);
       if (firebaseUser) {
         fetchFeed().catch(() => {});
+        // Warm up the catalog so Catalog Search opens instantly.
+        loadCatalog().catch(() => {});
       } else {
         // Signed out or account deleted: drop everything cached in memory
         // so the next person to sign in on this device never sees it.
@@ -64,14 +75,23 @@ function RootLayoutNav() {
     const onVerify = first === "verify-email";
     if (OPEN_ROUTES.has(first)) return;
 
+    const signedInAndVerified = user?.emailVerified;
+    if (!signedInAndVerified && RESUMABLE_ROUTES.has(first)) {
+      pendingLink.current = pathname;
+    }
+
     if (!user) {
       if (!PUBLIC_ROUTES.has(first)) router.replace("/login");
     } else if (!user.emailVerified) {
       if (!onVerify && first !== "terms") router.replace("/verify-email");
     } else if (PUBLIC_ROUTES.has(first) || onVerify) {
       router.replace("/feed");
+      const next = pendingLink.current;
+      pendingLink.current = null;
+      // Pushed on top of the Feed so Back still works.
+      if (next) router.push(next as Href);
     }
-  }, [user, initializing, segments, router]);
+  }, [user, initializing, segments, pathname, router]);
 
   // Hand off from the native splash to the in-app one as soon as fonts are
   // ready; the in-app splash stays up until auth state is known.
@@ -130,6 +150,7 @@ function RootLayoutNav() {
             headerRight: () => <SettingsButton />,
           }}
         />
+        <Stack.Screen name="fragrance/[id]" options={{ title: "" }} />
         <Stack.Screen name="profile" options={{ title: "My Profile" }} />
         <Stack.Screen name="settings" options={{ title: "Settings" }} />
         <Stack.Screen
@@ -138,9 +159,25 @@ function RootLayoutNav() {
         />
         <Stack.Screen name="post/[id]" options={{ title: "Post" }} />
         <Stack.Screen name="user/[id]" options={{ title: "" }} />
+        <Stack.Screen
+          name="u/[id]"
+          options={{ headerShown: false, animation: "none" }}
+        />
         <Stack.Screen name="follows/[id]" options={{ title: "" }} />
         <Stack.Screen name="blocked" options={{ title: "Blocked Collectors" }} />
         <Stack.Screen name="delete-account" options={{ title: "Delete Account" }} />
+        <Stack.Screen
+          name="share-story"
+          options={{ title: "Wearing Today", animation: "slide_from_bottom" }}
+        />
+        <Stack.Screen
+          name="story/[userId]"
+          options={{
+            headerShown: false,
+            presentation: "fullScreenModal",
+            animation: "fade",
+          }}
+        />
       </Stack>
       {initializing ? <SplashScreen /> : null}
     </View>

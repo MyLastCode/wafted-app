@@ -1,11 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { signOut } from "firebase/auth";
 import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
-import { auth } from "../../firebaseConfig";
 import Button from "../components/ui/Button";
 import { radii } from "../constants/theme";
 import { ThemePreference, useTheme } from "../context/ThemeContext";
+import { signOutEverywhere } from "../lib/socialAuth";
 
 const THEME_OPTIONS: { label: string; value: ThemePreference }[] = [
   { label: "System", value: "system" },
@@ -24,7 +23,7 @@ export default function SettingsScreen() {
         style: "destructive",
         onPress: async () => {
           try {
-            await signOut(auth);
+            await signOutEverywhere();
             // The root layout's auth listener redirects to /login once the
             // user becomes null, so no navigation is needed here.
           } catch (error) {

@@ -18,6 +18,11 @@ import {
   WriteBatch,
 } from "firebase/firestore";
 import { auth, db } from "../../firebaseConfig";
+import {
+  primaryProvider,
+  reauthenticateWithProvider,
+  revokeAppleToken,
+} from "./socialAuth";
 
 // Runs `add` for each item, committing in batches of `size`.
 // (A Firestore batch can hold at most 500 writes.)
@@ -58,16 +63,35 @@ async function decrementIfExists(
 // Permanently deletes the signed-in user's account and everything they
 // created. Photos uploaded to Cloudinary are not removed (unsigned uploads
 // can't delete); clear them in the Cloudinary console if needed.
-export async function deleteAccount(password: string) {
+// Email accounts pass their password; Google/Apple accounts pass nothing
+// and confirm through the provider's sign-in sheet instead.
+export async function deleteAccount(password?: string) {
   const user = auth.currentUser;
-  if (!user?.email) throw new Error("You're not signed in.");
+  if (!user) throw new Error("You're not signed in.");
 
   // 1. Confirm it's really them. Firebase also requires a recent sign-in
   //    before it lets an account be deleted.
-  await reauthenticateWithCredential(
-    user,
-    EmailAuthProvider.credential(user.email, password),
-  );
+  const provider = primaryProvider(user);
+  if (provider === "google" || provider === "apple") {
+    const { appleAuthorizationCode } = await reauthenticateWithProvider(
+      user,
+      provider,
+    );
+    // Apple requires the Sign in with Apple link to be revoked. Do it before
+    // deleting anything, so a failure leaves the account intact to retry.
+    if (provider === "apple") {
+      if (!appleAuthorizationCode) {
+        throw new Error("Apple didn't return an authorization code.");
+      }
+      await revokeAppleToken(appleAuthorizationCode);
+    }
+  } else {
+    if (!user.email || !password) throw new Error("Password required.");
+    await reauthenticateWithCredential(
+      user,
+      EmailAuthProvider.credential(user.email, password),
+    );
+  }
   const uid = user.uid;
 
   // 2. Their posts, including everyone's comments on them.
@@ -125,12 +149,18 @@ export async function deleteAccount(password: string) {
     await batch.commit();
   }
 
-  // 6. Their block list, then their profile.
+  // 6. Their "Wearing today" stories.
+  const stories = await getDocs(
+    query(collection(db, "stories"), where("userId", "==", uid)),
+  );
+  await commitInChunks(stories.docs, (batch, d) => batch.delete(d.ref), 400);
+
+  // 7. Their block list, then their profile.
   const blocks = await getDocs(collection(db, "users", uid, "blocks"));
   await commitInChunks(blocks.docs, (batch, d) => batch.delete(d.ref), 400);
   await deleteDoc(doc(db, "users", uid));
 
-  // 7. Finally the login itself. This signs them out, and the root layout
+  // 8. Finally the login itself. This signs them out, and the root layout
   //    sends them back to the login screen.
   await deleteUser(user);
 }

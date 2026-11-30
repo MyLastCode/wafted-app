@@ -14,6 +14,7 @@ import { AnimatedPressable } from "../../components/AnimatedPressable";
 import { FadeInItem } from "../../components/FadeInItem";
 import { PhotoCarousel } from "../../components/PhotoCarousel";
 import { SkeletonBlock } from "../../components/SkeletonBlock";
+import { StoriesRow } from "../../components/StoriesRow";
 import Avatar from "../../components/ui/Avatar";
 import { fonts } from "../../constants/fonts";
 import { ThemeColors } from "../../constants/theme";
@@ -21,6 +22,13 @@ import { useTheme } from "../../context/ThemeContext";
 import { useContentMenu } from "../../hooks/useContentMenu";
 import { loadBlockedIds } from "../../lib/moderation";
 import { openProfile } from "../../lib/navigation";
+import {
+  fetchStoryGroups,
+  getCachedStoryGroups,
+  loadSeenStoryIds,
+  StoryGroup,
+} from "../../lib/stories";
+import { getCachedCollection } from "../../services/collectionCache";
 import { fetchFeed, getCachedPosts, Post } from "../../services/feedCache";
 
 function timeAgo(date: Date | null) {
@@ -87,7 +95,13 @@ export default function FeedScreen() {
   // Only show the skeleton when there is nothing cached to display yet.
   const [loading, setLoading] = useState(!getCachedPosts());
   const [refreshing, setRefreshing] = useState(false);
+  const [storyGroups, setStoryGroups] = useState<StoryGroup[]>(
+    getCachedStoryGroups(),
+  );
+  const [seenStoryIds, setSeenStoryIds] = useState<Set<string>>(new Set());
   const myUid = auth.currentUser?.uid;
+  // Your own name/photo for the "Your story" bubble.
+  const myProfile = getCachedCollection()?.profile;
 
   const menu = useContentMenu((blockedId) =>
     setPosts((prev) => prev.filter((p) => p.userId !== blockedId)),
@@ -107,16 +121,32 @@ export default function FeedScreen() {
     }
   }, []);
 
+  // Stories load separately so a problem with them never breaks the Feed.
+  const loadStories = useCallback(async () => {
+    try {
+      const [groups, seen] = await Promise.all([
+        fetchStoryGroups(),
+        loadSeenStoryIds(),
+      ]);
+      setStoryGroups(groups);
+      // A new Set object so React notices the change and redraws the rings.
+      setSeenStoryIds(new Set(seen));
+    } catch (error) {
+      console.error("Error loading stories:", error);
+    }
+  }, []);
+
   useFocusEffect(
     useCallback(() => {
       loadPosts();
-    }, [loadPosts]),
+      loadStories();
+    }, [loadPosts, loadStories]),
   );
 
   // Pull-to-refresh: drag the list down to re-fetch.
   const handleRefresh = async () => {
     setRefreshing(true);
-    await loadPosts();
+    await Promise.all([loadPosts(), loadStories()]);
     setRefreshing(false);
   };
 
@@ -131,6 +161,20 @@ export default function FeedScreen() {
         contentContainerStyle={cardStyles.listContent}
         data={posts}
         keyExtractor={(item) => item.id}
+        ListHeaderComponent={
+          <StoriesRow
+            groups={storyGroups}
+            seenIds={seenStoryIds}
+            myUid={myUid}
+            myName={myProfile?.displayName || "You"}
+            myPhotoURL={myProfile?.photoURL ?? null}
+            colors={colors}
+            onOpen={(userId) =>
+              router.push({ pathname: "/story/[userId]", params: { userId } })
+            }
+            onAdd={() => router.push("/share-story")}
+          />
+        }
         refreshControl={
           <RefreshControl
             refreshing={refreshing}

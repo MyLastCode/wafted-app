@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Follow this collector on ScentedRoots</title>
+  <meta name="description" content="Follow their fragrance collection on ScentedRoots." />
+  <meta property="og:title" content="Follow my fragrance collection on ScentedRoots" />
+  <meta property="og:description" content="See what's on my shelf and what I'm wearing today." />
+  <!-- Once the app is on the App Store, uncomment and set the ID (same as
+       APP_STORE_ID below) to get Safari's "Open / Get" banner:
+  <meta name="apple-itunes-app" content="app-id=0000000000" /> -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Playfair+Display:wght@600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FAF6F0; --card: #FFFFFF; --text: #1C1714; --muted: #6B6158;
+      --border: #E3DACE; --accent: #A8512F; --on-accent: #FFFFFF;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #14110F; --card: #1F1A17; --text: #F6F0E8; --muted: #B9AEA2;
+        --border: #3B332C; --accent: #E39A70; --on-accent: #1C1714;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      padding: 24px 16px; background: var(--bg); color: var(--text);
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+    }
+    main {
+      width: 100%; max-width: 380px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 32px 24px; text-align: center;
+    }
+    .mark {
+      width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 32px;
+      background: linear-gradient(135deg, #10243F, #6FA8DC);
+    }
+    h1 { font-family: "Playfair Display", Georgia, serif; font-weight: 600; font-size: 26px; margin: 0 0 8px; }
+    p { color: var(--muted); font-size: 15px; line-height: 1.5; margin: 0 0 24px; }
+    .btn {
+      display: block; width: 100%; padding: 14px 20px; border-radius: 28px; font-size: 16px;
+      font-weight: 600; text-decoration: none; margin-top: 10px; border: 1px solid transparent;
+    }
+    .primary { background: var(--accent); color: var(--on-accent); }
+    .outline { color: var(--text); border-color: var(--border); }
+    .small { font-size: 13px; color: var(--muted); margin: 18px 0 0; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="mark" aria-hidden="true"></div>
+    <h1>Follow this collector</h1>
+    <p>Get ScentedRoots to see their fragrance collection, what they're wearing today, and follow along.</p>
+
+    <a id="open" class="btn primary" href="#">Open in ScentedRoots</a>
+    <a id="ios" class="btn outline" href="#">Download on the App Store</a>
+    <a id="android" class="btn outline" href="#">Get it on Google Play</a>
+
+    <p class="small" id="after">Already installed it? Tap "Open in ScentedRoots", or scan the code again.</p>
+  </main>
+
+  <script>
+    // ---- Fill these in once the app is in the stores ----------------------
+    var APP_STORE_ID = ""; // numeric App Store ID, e.g. "6450000000"
+    var ANDROID_PACKAGE = "com.mylastcode.fragranceapp";
+    var APP_SCHEME = "fragranceapp"; // "scheme" in app.json
+    // ------------------------------------------------------------------------
+
+    var appStoreUrl = APP_STORE_ID ? "https://apps.apple.com/app/id" + APP_STORE_ID : "";
+    var playUrl = "https://play.google.com/store/apps/details?id=" + ANDROID_PACKAGE;
+
+    // /u/<id>. Firebase user IDs are letters, digits, - and _; anything else
+    // is ignored rather than put into a URL.
+    var match = location.pathname.match(/^\/u\/([A-Za-z0-9_-]{1,128})\/?$/);
+    var userId = match ? match[1] : null;
+    var appPath = userId ? "u/" + userId : "";
+
+    var ua = navigator.userAgent || "";
+    var isAndroid = /Android/i.test(ua);
+    var isIOS = /iPhone|iPad|iPod/i.test(ua) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+    var openBtn = document.getElementById("open");
+    var iosBtn = document.getElementById("ios");
+    var androidBtn = document.getElementById("android");
+
+    // Android: an intent: URL opens the app if it's installed and otherwise
+    // falls back to the Play Store by itself.
+    var androidIntent = "intent://" + appPath + "#Intent;scheme=" + APP_SCHEME +
+      ";package=" + ANDROID_PACKAGE +
+      ";S.browser_fallback_url=" + encodeURIComponent(playUrl) + ";end";
+
+    openBtn.href = isAndroid ? androidIntent : APP_SCHEME + "://" + appPath;
+    androidBtn.href = playUrl;
+    if (appStoreUrl) {
+      iosBtn.href = appStoreUrl;
+    } else {
+      iosBtn.textContent = "Coming soon to the App Store";
+      iosBtn.removeAttribute("href");
+      iosBtn.style.opacity = "0.6";
+    }
+
+    // Only show the store for the visitor's phone; desktops see both.
+    if (isIOS) androidBtn.hidden = true;
+    if (isAndroid) iosBtn.hidden = true;
+    if (!isIOS && !isAndroid) {
+      openBtn.hidden = true;
+      document.getElementById("after").hidden = true;
+    }
+
+    // If the app were installed, the OS would usually have opened it instead
+    // of this page (Universal Links / App Links), so send phones on to
+    // getting it. The App Store page shows "Open" if it's actually installed.
+    if (isAndroid) {
+      setTimeout(function () { location.href = androidIntent; }, 400);
+    } else if (isIOS && appStoreUrl) {
+      setTimeout(function () {
+        if (!document.hidden) location.href = appStoreUrl;
+      }, 1500);
+    }
+  </script>
+</body>
+</html>
