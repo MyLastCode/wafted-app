@@ -6,6 +6,7 @@ import { Alert, Platform, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "../context/ThemeContext";
 import { authErrorMessage } from "../lib/authErrors";
 import {
+  isGoogleSignInAvailable,
   SignInCancelled,
   signInWithProvider,
   SocialProvider,
@@ -20,6 +21,8 @@ export default function SocialSignInButtons() {
   const { colors, theme } = useTheme();
   const [busy, setBusy] = useState<SocialProvider | null>(null);
   const [appleAvailable, setAppleAvailable] = useState(false);
+  // False in Expo Go or a build made before Google Sign-In was added.
+  const [googleAvailable] = useState(isGoogleSignInAvailable);
 
   useEffect(() => {
     if (Platform.OS !== "ios") return;
@@ -45,6 +48,8 @@ export default function SocialSignInButtons() {
     }
   };
 
+  if (!googleAvailable && !appleAvailable) return null;
+
   return (
     <View style={styles.wrap}>
       <View style={styles.dividerRow}>
@@ -53,6 +58,7 @@ export default function SocialSignInButtons() {
         <View style={[styles.line, { backgroundColor: colors.border }]} />
       </View>
 
+      {googleAvailable ? (
       <Button
         title="Continue with Google"
         variant="outline"
@@ -61,6 +67,7 @@ export default function SocialSignInButtons() {
         disabled={busy !== null}
         icon={<Ionicons name="logo-google" size={18} color={colors.text} />}
       />
+      ) : null}
 
       {appleAvailable ? (
         <AppleAuthentication.AppleAuthenticationButton

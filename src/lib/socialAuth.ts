@@ -1,9 +1,4 @@
-import {
-  GoogleSignin,
-  isErrorWithCode,
-  isSuccessResponse,
-  statusCodes,
-} from "@react-native-google-signin/google-signin";
+import type * as GoogleSignInModule from "@react-native-google-signin/google-signin";
 import * as AppleAuthentication from "expo-apple-authentication";
 import * as Crypto from "expo-crypto";
 import {
@@ -31,10 +26,38 @@ export class SignInCancelled extends Error {
 
 export type SocialProvider = "google" | "apple";
 
+// Google Sign-In is a native module, so it's only in development and store
+// builds (not Expo Go, and not builds made before it was installed). It's
+// loaded on first use instead of at import, so a missing module only breaks
+// the Google button, not every screen that imports this file.
+let googleModule: typeof GoogleSignInModule | null | undefined;
+function loadGoogle(): typeof GoogleSignInModule | null {
+  if (googleModule === undefined) {
+    try {
+      // Deliberately lazy: a static import would crash at load time.
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      googleModule = require("@react-native-google-signin/google-signin");
+    } catch {
+      googleModule = null;
+    }
+  }
+  return googleModule ?? null;
+}
+
+export function isGoogleSignInAvailable(): boolean {
+  return loadGoogle() !== null;
+}
+
 let googleConfigured = false;
-function configureGoogle() {
-  if (googleConfigured) return;
-  GoogleSignin.configure({
+function configureGoogle(): typeof GoogleSignInModule {
+  const google = loadGoogle();
+  if (!google) {
+    throw new Error(
+      "Google sign-in isn't available in this build. Install a new development build to use it.",
+    );
+  }
+  if (googleConfigured) return google;
+  google.GoogleSignin.configure({
     // The "Web client" ID from Firebase > Authentication > Google. Firebase
     // checks the ID token against it, so it's needed on both platforms.
     webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
@@ -42,11 +65,13 @@ function configureGoogle() {
     iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
   });
   googleConfigured = true;
+  return google;
 }
 
 // Shows the Google account picker and returns a Firebase credential.
 async function googleCredential(): Promise<AuthCredential> {
-  configureGoogle();
+  const { GoogleSignin, isErrorWithCode, isSuccessResponse, statusCodes } =
+    configureGoogle();
   try {
     if (Platform.OS === "android") {
       await GoogleSignin.hasPlayServices({
@@ -196,8 +221,10 @@ export async function signOutEverywhere() {
   if (
     auth.currentUser?.providerData.some((p) => p.providerId === "google.com")
   ) {
-    configureGoogle();
-    await GoogleSignin.signOut().catch(() => {});
+    // Nothing to forget if Google Sign-In isn't in this build.
+    if (isGoogleSignInAvailable()) {
+      await configureGoogle().GoogleSignin.signOut().catch(() => {});
+    }
   }
   await signOut(auth);
 }
