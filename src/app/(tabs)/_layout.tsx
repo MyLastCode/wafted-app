@@ -6,11 +6,10 @@ import { NewPostButton } from "../../components/NewPostButton";
 import { SettingsButton } from "../../components/SettingsButton";
 import { useTheme } from "../../context/ThemeContext";
 
-// Expo Router reads the starting tab from this export. The <Tabs> component
-// itself has no `initialRouteName` prop, which is what TypeScript was
-// complaining about.
+// Expo Router reads the starting tab from this export (`anchor` replaced
+// the deprecated `initialRouteName`).
 export const unstable_settings = {
-  initialRouteName: "feed",
+  anchor: "feed",
 };
 
 // Active tab: the icon sits in a mint pill (dark icon on mint).
