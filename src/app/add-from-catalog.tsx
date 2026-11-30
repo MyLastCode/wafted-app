@@ -117,6 +117,8 @@ export default function AddFromCatalogScreen() {
           notesBase: fragrance.notesBase,
         }),
         count: (getCachedCollection()?.fragrances.length ?? 0) + 1,
+        name: fragrance.name,
+        brand: fragrance.brand,
       });
     } catch (e: any) {
       Alert.alert("Couldn't add fragrance", e.message);

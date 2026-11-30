@@ -241,18 +241,17 @@ export default function UserProfileScreen() {
                 <Text style={styles.displayName} numberOfLines={1}>
                   {profile?.displayName}
                 </Text>
+                <ProfileStats
+                  inline
+                  fragranceCount={fragrances.length}
+                  followerCount={profile?.followerCount ?? 0}
+                  followingCount={profile?.followingCount ?? 0}
+                  colors={colors}
+                  onPressFollowers={() => openFollowList("followers")}
+                  onPressFollowing={() => openFollowList("following")}
+                />
               </View>
             </View>
-
-            <ProfileStats
-              fragranceCount={fragrances.length}
-              followerCount={profile?.followerCount ?? 0}
-              followingCount={profile?.followingCount ?? 0}
-              colors={colors}
-              onPressFollowers={() => openFollowList("followers")}
-              onPressFollowing={() => openFollowList("following")}
-            />
-            <View style={styles.statsSpacer} />
 
             {profile?.bio && !isBlocked ? (
               <Text style={styles.bio}>{profile.bio}</Text>
@@ -380,13 +379,13 @@ function createStyles(colors: ThemeColors) {
       alignItems: "center",
       marginBottom: 16,
     },
-    profileStats: { marginLeft: 16, flex: 1 },
+    profileStats: { marginLeft: 16, flex: 1, gap: 6 },
     displayName: {
       fontFamily: fonts.serifSemiBold,
-      fontSize: 22,
+      fontSize: 28,
+      letterSpacing: -0.5,
       color: colors.text,
     },
-    statsSpacer: { height: 16 },
     bio: {
       fontSize: 14,
       color: colors.text,

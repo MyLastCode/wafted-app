@@ -9,12 +9,14 @@ export { AURA_SIZES } from "./AuraSizes";
 export type { AuraProps } from "./AuraSizes";
 
 // Where each family's blob sits, as fractions of the box, and how opaque
-// it is: first family strongest. Fixed positions, so a fragrance always
-// looks the same.
+// it is: first family strongest. Matches the Figma aura: first colour fills
+// the top-left, second the right, third pools at the bottom-left, and the
+// surface shows through at the top-right corner. Fixed positions, so a
+// fragrance always looks the same.
 const BLOBS = [
-  { x: 0.3, y: 0.34, r: 0.52, alpha: 0.6 },
-  { x: 0.74, y: 0.5, r: 0.46, alpha: 0.5 },
-  { x: 0.42, y: 0.86, r: 0.42, alpha: 0.38 },
+  { x: 0.12, y: 0.12, r: 0.62, alpha: 0.95 },
+  { x: 0.92, y: 0.62, r: 0.6, alpha: 0.9 },
+  { x: 0.22, y: 1.0, r: 0.55, alpha: 0.85 },
 ];
 
 // A soft blurred gradient made from a fragrance's top 2–3 accord families.
@@ -30,7 +32,7 @@ function AuraBase({
 }: AuraProps) {
   const { theme, colors } = useTheme();
   const big = Math.max(width, height);
-  const blur = big * 0.2;
+  const blur = big * 0.16;
   const list = families.length > 0 ? families.slice(0, 3) : [];
 
   return (

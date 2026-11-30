@@ -272,11 +272,17 @@ export default function FragranceDetailScreen() {
         </View>
 
         {accords.length > 0 ? (
-          <View style={{ gap: 12 }}>
-            <Text style={styles.sectionTitle}>Main accords</Text>
+          <View style={{ gap: 14 }}>
+            <Text style={styles.eyebrow}>Main accords</Text>
             <View style={styles.accordStack}>
               {accords.map((a, i) => (
-                <AccordBar key={a.family} family={a.family} percent={a.percent} index={i} />
+                <AccordBar
+                  key={a.family}
+                  family={a.family}
+                  percent={a.percent}
+                  maxPercent={accords[0].percent}
+                  index={i}
+                />
               ))}
             </View>
           </View>
@@ -345,7 +351,12 @@ export default function FragranceDetailScreen() {
       {/* Aura header, drawn over the top of the scroll view. */}
       <Animated.View style={[styles.header, headerStyle]} pointerEvents="box-none">
         <Animated.View style={[StyleSheet.absoluteFill, auraStyle]} pointerEvents="none">
-          <Aura families={families} width={screenW} height={HEADER_MAX} />
+          <Aura
+            families={families}
+            width={screenW}
+            height={HEADER_MAX}
+            surface={colors.background}
+          />
         </Animated.View>
         {/* Fade into the page along the bottom 90 px. */}
         <LinearGradient
@@ -442,13 +453,8 @@ function createStyles(colors: ThemeColors) {
       alignItems: "center",
       justifyContent: "center",
     },
-    accordStack: {
-      backgroundColor: colors.card,
-      borderRadius: radii.xl,
-      borderCurve: "continuous",
-      padding: 16,
-      gap: 12,
-    },
+    accordStack: { gap: 14 },
+    eyebrow: { fontSize: 15, fontWeight: "500", color: colors.tertiaryText },
     cameraBadge: {
       position: "absolute",
       right: -8,
@@ -461,7 +467,7 @@ function createStyles(colors: ThemeColors) {
       justifyContent: "center",
     },
     content: { padding: 20, gap: 16 },
-    title: { fontSize: 30, fontWeight: "700", color: colors.text },
+    title: { fontSize: 38, fontWeight: "800", letterSpacing: -1, color: colors.text },
     subtitleRow: { flexDirection: "row", alignItems: "center", gap: 10 },
     subtitle: { fontSize: 15, color: colors.secondaryText },
     genderTag: {

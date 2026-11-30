@@ -263,18 +263,16 @@ export default function CollectionScreen() {
                 <Text style={styles.displayName} numberOfLines={1}>
                   {profile?.displayName || "Add your name"}
                 </Text>
+                <ProfileStats
+                  inline
+                  fragranceCount={shownFragrances.length}
+                  followerCount={profile?.followerCount ?? 0}
+                  followingCount={profile?.followingCount ?? 0}
+                  colors={colors}
+                  onPressFollowers={() => openFollowList("followers")}
+                  onPressFollowing={() => openFollowList("following")}
+                />
               </View>
-            </View>
-
-            <View style={{ marginBottom: 16 }}>
-              <ProfileStats
-                fragranceCount={shownFragrances.length}
-                followerCount={profile?.followerCount ?? 0}
-                followingCount={profile?.followingCount ?? 0}
-                colors={colors}
-                onPressFollowers={() => openFollowList("followers")}
-                onPressFollowing={() => openFollowList("following")}
-              />
             </View>
 
             {profile?.bio ? (
@@ -322,6 +320,8 @@ export default function CollectionScreen() {
               </Pressable>
             </View>
 
+            {/* The Shelf is the show-off view: just the bottles. */}
+            {view === "grid" ? (
             <Signature4
               title="Signature 4"
               ids={profile?.signature4 ?? []}
@@ -329,6 +329,7 @@ export default function CollectionScreen() {
               onEdit={() => router.push("/profile")}
               onOpen={openDetail}
             />
+            ) : null}
 
             {shownFragrances.length > 0 ? (
               <View style={styles.viewToggle}>
@@ -355,7 +356,7 @@ export default function CollectionScreen() {
               </View>
             ) : null}
 
-            {shownFragrances.length > 0 ? (
+            {shownFragrances.length > 0 && view === "grid" ? (
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
@@ -414,8 +415,8 @@ export default function CollectionScreen() {
                 style={[
                   styles.glassShelf,
                   {
-                    backgroundColor:
-                      theme === "dark" ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0.9)",
+                    backgroundColor: theme === "dark" ? "rgba(255,255,255,0.14)" : "#FFFFFF",
+                    borderColor: colors.text,
                   },
                 ]}
               />
@@ -499,10 +500,11 @@ function createStyles(colors: ThemeColors) {
       alignItems: "center",
       marginBottom: 16,
     },
-    profileStats: { marginLeft: 16, flex: 1 },
+    profileStats: { marginLeft: 16, flex: 1, gap: 6 },
     displayName: {
       fontFamily: fonts.serifSemiBold,
-      fontSize: 22,
+      fontSize: 28,
+      letterSpacing: -0.5,
       color: colors.text,
     },
     statCount: {
@@ -571,19 +573,19 @@ function createStyles(colors: ThemeColors) {
       lineHeight: 20,
     },
     gridItem: { width: GRID_ITEM_SIZE },
-    viewToggle: { marginBottom: 12 },
-    shelfRow: { marginBottom: 22 },
+    // Compact and left-aligned, like the Figma control.
+    viewToggle: { width: 200, marginBottom: 14 },
+    shelfRow: { marginTop: 8, marginBottom: 30 },
     shelfBottles: { flexDirection: "row", gap: SHELF_GAP },
     glassShelf: {
       position: "absolute",
       // Matches the bottle area height in BottleCard's shelf type.
       top: SHELF_ITEM_W * 1.15,
-      left: -6,
-      right: -6,
-      height: 4,
-      borderRadius: 2,
-      borderWidth: StyleSheet.hairlineWidth,
-      borderColor: colors.border,
+      left: 0,
+      right: 0,
+      height: 5,
+      borderRadius: 3,
+      borderWidth: 1.5,
       shadowColor: "#000",
       shadowOpacity: 0.12,
       shadowRadius: 4,

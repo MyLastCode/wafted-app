@@ -82,6 +82,8 @@ export default function AddFragranceScreen() {
       celebrate({
         families: auraFamilies({ notes }),
         count: (getCachedCollection()?.fragrances.length ?? 0) + 1,
+        name: name.trim(),
+        brand: brand.trim(),
       });
     } catch (error: any) {
       Alert.alert("Couldn't save fragrance", error.message);

@@ -12,13 +12,19 @@ import Animated, {
 // above the origin (Spritz); "around" bursts in a ring (tab icon).
 type Dot = { dx: number; dy: number; size: number; delay: number };
 
-function makeDots(count: number, direction: "up" | "around", spread: number): Dot[] {
+// direction: "up" sprays in a cone straight up, "around" in a ring, or a
+// number gives the cone's centre angle in degrees (0 = right, -90 = up).
+type Direction = "up" | "around" | number;
+
+function makeDots(count: number, direction: Direction, spread: number): Dot[] {
   return Array.from({ length: count }, (_, i) => {
     const t = count === 1 ? 0.5 : i / (count - 1);
+    const centre =
+      typeof direction === "number" ? (direction * Math.PI) / 180 : -Math.PI / 2;
     const angle =
-      direction === "up"
-        ? -Math.PI / 2 + (t - 0.5) * (Math.PI / 1.6)
-        : t * Math.PI * 2;
+      direction === "around"
+        ? t * Math.PI * 2
+        : centre + (t - 0.5) * (Math.PI / 2.4);
     // Fixed pseudo-random jitter so it looks natural but stays stable.
     const jitter = 0.7 + ((i * 37) % 10) / 20;
     return {
@@ -63,7 +69,7 @@ function MistBurstBase({
   color: string;
   count?: number;
   spread?: number;
-  direction?: "up" | "around";
+  direction?: Direction;
 }) {
   const dots = makeDots(Math.max(6, Math.min(10, count)), direction, spread);
   return (

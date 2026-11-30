@@ -18,28 +18,33 @@ export function AccordBar({
   percent,
   label,
   index = 0,
+  maxPercent,
 }: {
   family: AccordFamily;
   percent: number;
   label?: string;
   // Position in the stack, for the staggered draw-in.
   index?: number;
+  // The largest percent in the stack. Bars are drawn relative to it so the
+  // strongest accord fills most of the track; the text stays the true share.
+  maxPercent?: number;
 }) {
   const { theme, colors } = useTheme();
   const reduceMotion = useReducedMotion();
   const clamped = Math.max(0, Math.min(100, percent));
-  const fill = useSharedValue(reduceMotion ? clamped : 0);
+  const width = maxPercent ? (clamped / Math.max(1, maxPercent)) * 86 : clamped;
+  const fill = useSharedValue(reduceMotion ? width : 0);
 
   useEffect(() => {
     if (reduceMotion) {
-      fill.set(clamped);
+      fill.set(width);
       return;
     }
-    fill.set(withDelay(index * motion.stagger, withTiming(clamped, motion.base)));
-  }, [clamped, index, reduceMotion, fill]);
+    fill.set(withDelay(index * motion.stagger, withTiming(width, motion.base)));
+  }, [width, index, reduceMotion, fill]);
 
   const fillStyle = useAnimatedStyle(() => ({ width: `${fill.get()}%` }));
-  const name = label ?? accordLabel(family);
+  const name = label ?? accordLabel(family, "short");
 
   return (
     <View
@@ -61,9 +66,9 @@ export function AccordBar({
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "center", gap: 10 },
-  label: { width: 92, fontSize: 13, fontWeight: "500" },
+  row: { flexDirection: "row", alignItems: "center", gap: 12 },
+  label: { width: 100, fontSize: 15 },
   track: { flex: 1, height: 10, borderRadius: 5, overflow: "hidden" },
   fill: { height: 10, borderRadius: 5 },
-  percent: { width: 38, textAlign: "right", fontSize: 13, fontVariant: ["tabular-nums"] },
+  percent: { width: 44, textAlign: "right", fontSize: 14, fontVariant: ["tabular-nums"] },
 });

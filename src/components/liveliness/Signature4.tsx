@@ -35,7 +35,7 @@ export function Signature4({
         <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
         {onEdit ? (
           <Text
-            style={[styles.edit, { color: colors.accentText }]}
+            style={[styles.edit, { color: colors.tertiaryText }]}
             onPress={onEdit}
             accessibilityRole="button"
             accessibilityLabel="Edit Signature 4"
@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
     marginBottom: 10,
   },
   title: { fontFamily: fonts.serifSemiBold, fontSize: 18 },
-  edit: { fontSize: 14, fontWeight: "600", paddingVertical: 4, paddingLeft: 12 },
+  edit: { fontSize: 15, paddingVertical: 4, paddingLeft: 12 },
   row: { flexDirection: "row", justifyContent: "space-between" },
   rowReadOnly: { justifyContent: "flex-start", gap: 14 },
 });

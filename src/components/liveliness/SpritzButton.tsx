@@ -1,4 +1,3 @@
-import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useEffect, useRef, useState } from "react";
 import { HostInstance, Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, {
@@ -13,6 +12,7 @@ import { motion } from "../../constants/motion";
 import { useTheme } from "../../context/ThemeContext";
 import { haptics } from "../../lib/haptics";
 import { playSpritz } from "../../lib/sound";
+import { AtomizerIcon } from "./AtomizerIcon";
 import { MistBurst } from "./MistBurst";
 import { QuickReactTray } from "./QuickReactTray";
 
@@ -86,13 +86,19 @@ export function SpritzButton({
         <View style={styles.iconWrap}>
           {burstKey > 0 ? (
             <View style={styles.burstOrigin} pointerEvents="none">
-              <MistBurst key={burstKey} color={colors.accent} count={8} spread={22} />
+              <MistBurst
+                key={burstKey}
+                color={colors.accent}
+                count={9}
+                spread={30}
+                direction={-60}
+              />
             </View>
           ) : null}
           {reacted && emoji ? (
             <Text style={styles.emoji}>{emoji}</Text>
           ) : (
-            <MaterialCommunityIcons name="spray" size={23} color={color} />
+            <AtomizerIcon color={color} size={26} />
           )}
         </View>
         <Animated.Text style={[styles.count, { color }, countStyle]}>
@@ -114,9 +120,9 @@ export function SpritzButton({
 
 const styles = StyleSheet.create({
   button: { flexDirection: "row", alignItems: "center", gap: 6 },
-  iconWrap: { width: 24, height: 24, alignItems: "center", justifyContent: "center" },
+  iconWrap: { width: 26, height: 26, alignItems: "center", justifyContent: "center" },
   // Nozzle is at the top-right of the icon.
-  burstOrigin: { position: "absolute", top: 2, right: 2 },
+  burstOrigin: { position: "absolute", top: 5, left: 15 },
   emoji: { fontSize: 18 },
-  count: { fontSize: 14, fontWeight: "600", fontVariant: ["tabular-nums"] },
+  count: { fontSize: 16, fontWeight: "500", fontVariant: ["tabular-nums"] },
 });

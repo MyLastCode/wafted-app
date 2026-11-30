@@ -40,7 +40,8 @@ type Pending = UndoOptions & { key: number };
 
 type UndoContextValue = {
   showUndo: (options: UndoOptions) => void;
-  showSuccess: (message: string) => void;
+  // `detail` follows the bold message after a dot, e.g. "24 fragrances".
+  showSuccess: (message: string, detail?: string) => void;
   hiddenIds: ReadonlySet<string>;
 };
 
@@ -67,18 +68,22 @@ const EMPTY: ReadonlySet<string> = new Set();
 const DEFAULT_DURATION = 5000;
 const SUCCESS_DURATION = 2500;
 
-// Inverted surface: dark in light mode, light in dark mode. The accent on
-// it uses the other theme's value so it keeps its contrast.
+// Figma Toast: a dark surface in both themes (near-black in light mode,
+// the dark card colour in dark mode), white text, mint accent.
 function inverted(theme: "light" | "dark") {
   return theme === "dark"
-    ? { bg: "#F2F4F3", fg: "#0B0B0C", accent: "#0A6B48" }
-    : { bg: "#1C1E20", fg: "#FFFFFF", accent: "#2BC48A" };
+    ? { bg: "#1C1E20", fg: "#FFFFFF", muted: "#B3B8BA", accent: "#2BC48A" }
+    : { bg: "#0B0B0C", fg: "#FFFFFF", muted: "#FFFFFF", accent: "#1FA874" };
 }
 
 export function UndoToastProvider({ children }: { children: ReactNode }) {
   const [current, setCurrent] = useState<Pending | null>(null);
   const [hiddenIds, setHiddenIds] = useState<ReadonlySet<string>>(EMPTY);
-  const [success, setSuccess] = useState<{ key: number; message: string } | null>(null);
+  const [success, setSuccess] = useState<{
+    key: number;
+    message: string;
+    detail?: string;
+  } | null>(null);
   const successTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingRef = useRef<Pending | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -123,10 +128,10 @@ export function UndoToastProvider({ children }: { children: ReactNode }) {
     [commit],
   );
 
-  const showSuccess = useCallback((message: string) => {
+  const showSuccess = useCallback((message: string, detail?: string) => {
     if (successTimer.current) clearTimeout(successTimer.current);
     const key = ++keyRef.current;
-    setSuccess({ key, message });
+    setSuccess({ key, message, detail });
     successTimer.current = setTimeout(() => {
       setSuccess((s) => (s?.key === key ? null : s));
     }, SUCCESS_DURATION);
@@ -155,7 +160,7 @@ export function UndoToastProvider({ children }: { children: ReactNode }) {
     <UndoContext.Provider value={{ showUndo, showSuccess, hiddenIds }}>
       {children}
       {success && !current ? (
-        <SuccessToast key={success.key} message={success.message} />
+        <SuccessToast key={success.key} message={success.message} detail={success.detail} />
       ) : null}
       {current ? (
         <Toast
@@ -169,11 +174,11 @@ export function UndoToastProvider({ children }: { children: ReactNode }) {
   );
 }
 
-function SuccessToast({ message }: { message: string }) {
+function SuccessToast({ message, detail }: { message: string; detail?: string }) {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
-  const { bg, fg, accent } = inverted(theme);
+  const { bg, fg, muted, accent } = inverted(theme);
   const entering = reduceMotion
     ? FadeIn.duration(motion.reducedFade.duration)
     : FadeInDown.springify()
@@ -184,7 +189,7 @@ function SuccessToast({ message }: { message: string }) {
     <Animated.View
       entering={entering}
       exiting={FadeOutDown.duration(160)}
-      style={[styles.wrap, { bottom: insets.bottom + 64 }]}
+      style={[styles.wrap, { bottom: insets.bottom + 78 }]}
       pointerEvents="none"
     >
       <View
@@ -193,10 +198,13 @@ function SuccessToast({ message }: { message: string }) {
         accessibilityLiveRegion="polite"
       >
         <View style={[styles.check, { backgroundColor: accent }]}>
-          <Feather name="check" size={14} color={theme === "dark" ? "#FFFFFF" : "#0B0B0C"} />
+          <Feather name="check" size={14} color="#0B0B0C" />
         </View>
-        <Text style={[styles.message, { color: fg }]} numberOfLines={2}>
+        <Text style={[styles.message, styles.successText, { color: fg }]} numberOfLines={2}>
           {message}
+          {detail ? (
+            <Text style={[styles.detail, { color: muted }]}>{`  ·  ${detail}`}</Text>
+          ) : null}
         </Text>
       </View>
     </Animated.View>
@@ -232,7 +240,7 @@ function Toast({
       entering={FadeInDown.duration(200)}
       exiting={FadeOutDown.duration(160)}
       // Sits above the tab bar.
-      style={[styles.wrap, { bottom: insets.bottom + 64 }]}
+      style={[styles.wrap, { bottom: insets.bottom + 78 }]}
       pointerEvents="box-none"
     >
       <View
@@ -279,7 +287,9 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   message: { flex: 1, fontSize: 15, fontWeight: "500" },
-  successToast: { paddingRight: 16, gap: 12 },
+  successToast: { paddingRight: 18, paddingVertical: 10, gap: 12, alignSelf: "center" },
+  successText: { flex: 0, fontWeight: "700" },
+  detail: { fontWeight: "400" },
   check: {
     width: 22,
     height: 22,

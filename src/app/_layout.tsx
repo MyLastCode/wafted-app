@@ -108,9 +108,9 @@ function RootLayoutNav() {
       <StatusBar style={initializing || theme === "dark" ? "light" : "dark"} />
       <Stack
         screenOptions={{
-          headerStyle: { backgroundColor: colors.card },
+          headerStyle: { backgroundColor: colors.background },
           headerTintColor: colors.text,
-          headerTitleStyle: { fontWeight: "700", fontSize: 18 },
+          headerTitleStyle: { fontWeight: "800", fontSize: 20 },
           headerShadowVisible: false,
           headerBackButtonDisplayMode: "minimal",
           contentStyle: { backgroundColor: colors.background },
