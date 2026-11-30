@@ -13,7 +13,7 @@ import {
 } from "firebase/auth";
 import { doc, getDoc, serverTimestamp, setDoc } from "firebase/firestore";
 import { httpsCallable } from "firebase/functions";
-import { Platform } from "react-native";
+import { Platform, TurboModuleRegistry } from "react-native";
 import { auth, db, functions } from "../../firebaseConfig";
 
 // Thrown when the person closes the Google/Apple sheet. Callers should
@@ -33,6 +33,18 @@ export type SocialProvider = "google" | "apple";
 let googleModule: typeof GoogleSignInModule | null | undefined;
 function loadGoogle(): typeof GoogleSignInModule | null {
   if (googleModule === undefined) {
+    // Check for the native side first: loading the library without it
+    // throws, and in development that shows a red error even when caught.
+    // `get` (unlike the library's `getEnforcing`) just returns null.
+    // (Web has no TurboModuleRegistry and no native Google Sign-In.)
+    if (
+      Platform.OS === "web" ||
+      typeof TurboModuleRegistry?.get !== "function" ||
+      TurboModuleRegistry.get("RNGoogleSignin") == null
+    ) {
+      googleModule = null;
+      return null;
+    }
     try {
       // Deliberately lazy: a static import would crash at load time.
       // eslint-disable-next-line @typescript-eslint/no-require-imports
