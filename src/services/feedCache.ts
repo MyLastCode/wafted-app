@@ -10,6 +10,7 @@ export type Post = {
   description: string;
   photoURLs: string[];
   commentCount?: number;
+  spritzCount?: number;
   createdAt: { toDate: () => Date } | null;
 };
 

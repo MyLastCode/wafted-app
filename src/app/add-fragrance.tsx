@@ -18,7 +18,10 @@ import Button from "../components/ui/Button";
 import TextField from "../components/ui/TextField";
 import { radii } from "../constants/theme";
 import { useTheme } from "../context/ThemeContext";
+import { useAddReward } from "../components/liveliness/AddReward";
+import { auraFamilies } from "../lib/accordProfile";
 import { uploadImage } from "../lib/cloudinary";
+import { getCachedCollection } from "../services/collectionCache";
 
 export default function AddFragranceScreen() {
   const router = useRouter();
@@ -30,6 +33,7 @@ export default function AddFragranceScreen() {
   const [photoURL, setPhotoURL] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const celebrate = useAddReward();
   const [nameError, setNameError] = useState<string | null>(null);
 
   const handlePickImage = async () => {
@@ -75,6 +79,10 @@ export default function AddFragranceScreen() {
         userId: user.uid,
       });
       router.back();
+      celebrate({
+        families: auraFamilies({ notes }),
+        count: (getCachedCollection()?.fragrances.length ?? 0) + 1,
+      });
     } catch (error: any) {
       Alert.alert("Couldn't save fragrance", error.message);
       setSaving(false);

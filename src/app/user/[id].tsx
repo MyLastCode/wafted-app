@@ -22,7 +22,8 @@ import {
 import { auth, db } from "../../../firebaseConfig";
 import { AnimatedPressable } from "../../components/AnimatedPressable";
 import { FadeInItem } from "../../components/FadeInItem";
-import FragranceImage from "../../components/FragranceImage";
+import { BottleCard } from "../../components/liveliness/BottleCard";
+import { Signature4 } from "../../components/liveliness/Signature4";
 import { ProfileStats } from "../../components/ProfileStats";
 import { ShareProfileSheet } from "../../components/ShareProfileSheet";
 import { SkeletonBlock } from "../../components/SkeletonBlock";
@@ -32,13 +33,16 @@ import { ThemeColors } from "../../constants/theme";
 import { useTheme } from "../../context/ThemeContext";
 import { useContentMenu } from "../../hooks/useContentMenu";
 import { useFollow } from "../../hooks/useFollow";
+import { haptics } from "../../lib/haptics";
 import { loadBlockedIds, unblockUser } from "../../lib/moderation";
 
 type Fragrance = {
   id: string;
   name: string;
-  brand?: string;
+  brand: string;
   photoURL?: string | null;
+  accords?: string[];
+  notes?: string;
 };
 
 type Profile = {
@@ -47,6 +51,7 @@ type Profile = {
   photoURL: string | null;
   followerCount: number;
   followingCount: number;
+  signature4: string[];
 };
 
 const GRID_COLUMNS = 3;
@@ -87,6 +92,7 @@ export default function UserProfileScreen() {
   // the write fails.
   const handleTogglePress = () => {
     if (followSaving()) return;
+    haptics.medium();
     const delta = isFollowing ? -1 : 1;
     const wasFollowing = isFollowing;
     bumpFollowers(delta);
@@ -140,6 +146,7 @@ export default function UserProfileScreen() {
           photoURL: data.photoURL || null,
           followerCount: data.followerCount || 0,
           followingCount: data.followingCount || 0,
+          signature4: Array.isArray(data.signature4) ? data.signature4.slice(0, 4) : [],
         });
       }
       setLoading(false);
@@ -320,6 +327,15 @@ export default function UserProfileScreen() {
               </View>
             )}
 
+            {!isBlocked ? (
+              <Signature4
+                title={`${profile?.displayName || "Their"}'s Signature 4`}
+                ids={profile?.signature4 ?? []}
+                fragrances={fragrances}
+                onOpen={(fid) => router.push(`/detail/${fid}`)}
+              />
+            ) : null}
+
             <View style={styles.gridDivider} />
           </View>
         }
@@ -332,21 +348,12 @@ export default function UserProfileScreen() {
         }
         renderItem={({ item, index }) => (
           <FadeInItem index={index} style={styles.gridItem}>
-            <Pressable
+            <BottleCard
+              type="grid"
+              fragrance={item}
+              size={GRID_ITEM_SIZE}
               onPress={() => router.push(`/detail/${item.id}`)}
-              accessibilityRole="button"
-              accessibilityLabel={item.name}
-            >
-              <FragranceImage
-                uri={item.photoURL}
-                name={item.name}
-                brand={item.brand}
-                style={styles.gridImage}
-              />
-              <Text style={styles.gridName} numberOfLines={1}>
-                {item.name}
-              </Text>
-            </Pressable>
+            />
           </FadeInItem>
         )}
       />

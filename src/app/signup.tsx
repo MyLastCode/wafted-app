@@ -144,14 +144,14 @@ export default function SignUpScreen() {
           <Text style={[styles.termsText, { color: colors.secondaryText }]}>
             I agree to the{" "}
             <Text
-              style={{ color: colors.accent }}
+              style={{ color: colors.accentText }}
               onPress={() => router.push("/terms")}
             >
               Terms & Conditions
             </Text>{" "}
             and{" "}
             <Text
-              style={{ color: colors.accent }}
+              style={{ color: colors.accentText }}
               onPress={() => router.push("/terms")}
             >
               Privacy Policy
@@ -164,7 +164,7 @@ export default function SignUpScreen() {
         <SocialSignInButtons />
 
         <Text
-          style={[styles.toggle, { color: colors.accent }]}
+          style={[styles.toggle, { color: colors.accentText }]}
           onPress={() => router.replace("/login")}
         >
           Already have an account? Log in

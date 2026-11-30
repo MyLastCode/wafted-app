@@ -39,12 +39,17 @@ async function commitInChunks<T>(
 }
 
 // Deleting a document in Firestore does NOT delete its subcollections, so
-// a post's comments have to be removed first or they'd be left behind.
+// a post's comments and spritzes have to be removed first or they'd be
+// left behind.
 export async function deletePostWithComments(postId: string) {
-  const comments = await getDocs(collection(db, "posts", postId, "comments"));
+  const [comments, spritzes] = await Promise.all([
+    getDocs(collection(db, "posts", postId, "comments")),
+    getDocs(collection(db, "posts", postId, "spritzes")),
+  ]);
   // Small batches: the security rules look up the post for each delete,
   // and rules allow only a limited number of lookups per batch.
   await commitInChunks(comments.docs, (batch, d) => batch.delete(d.ref), 10);
+  await commitInChunks(spritzes.docs, (batch, d) => batch.delete(d.ref), 10);
   await deleteDoc(doc(db, "posts", postId));
 }
 
@@ -53,7 +58,7 @@ export async function deletePostWithComments(postId: string) {
 async function decrementIfExists(
   batch: WriteBatch,
   ref: DocumentReference,
-  field: "followerCount" | "followingCount" | "commentCount",
+  field: "followerCount" | "followingCount" | "commentCount" | "spritzCount",
 ) {
   if ((await getDoc(ref)).exists()) {
     batch.update(ref, { [field]: increment(-1) });
@@ -113,6 +118,18 @@ export async function deleteAccount(password?: string) {
     // comment.ref.parent is the comments collection; its parent is the post.
     const postRef = comment.ref.parent.parent;
     if (postRef) await decrementIfExists(batch, postRef, "commentCount");
+    await batch.commit();
+  }
+
+  // 3b. Their spritzes on other people's posts.
+  const spritzes = await getDocs(
+    query(collectionGroup(db, "spritzes"), where("userId", "==", uid)),
+  );
+  for (const spritz of spritzes.docs) {
+    const batch = writeBatch(db);
+    batch.delete(spritz.ref);
+    const postRef = spritz.ref.parent.parent;
+    if (postRef) await decrementIfExists(batch, postRef, "spritzCount");
     await batch.commit();
   }
 

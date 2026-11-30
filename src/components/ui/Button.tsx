@@ -38,7 +38,7 @@ export default function Button({
 
   const palette = {
     primary: { bg: colors.accent, fg: colors.onAccent, border: "transparent" },
-    soft: { bg: colors.accentBackground, fg: colors.accent, border: "transparent" },
+    soft: { bg: colors.accentBackground, fg: colors.accentText, border: "transparent" },
     outline: { bg: "transparent", fg: colors.text, border: colors.border },
     danger: { bg: "transparent", fg: colors.error, border: colors.error },
   }[variant];
@@ -60,6 +60,7 @@ export default function Button({
           borderRadius: small ? 18 : variant === "soft" ? radii.lg : radii.pill,
           borderCurve: "continuous",
           opacity: disabled ? 0.5 : pressed ? 0.85 : 1,
+          transform: [{ scale: pressed && !disabled ? 0.96 : 1 }],
         },
         style,
       ]}

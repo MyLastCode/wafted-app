@@ -13,11 +13,17 @@ import {
   View,
 } from "react-native";
 import { auth, db } from "../../firebaseConfig";
+import { Signature4Picker } from "../components/liveliness/Signature4Picker";
 import Avatar from "../components/ui/Avatar";
 import Button from "../components/ui/Button";
 import TextField from "../components/ui/TextField";
 import { useTheme } from "../context/ThemeContext";
 import { uploadImage } from "../lib/cloudinary";
+import {
+  fetchCollection,
+  Fragrance,
+  getCachedCollection,
+} from "../services/collectionCache";
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -30,6 +36,10 @@ export default function ProfileScreen() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [signature4, setSignature4] = useState<string[]>([]);
+  const [fragrances, setFragrances] = useState<Fragrance[]>(
+    getCachedCollection()?.fragrances ?? [],
+  );
 
   useEffect(() => {
     const loadProfile = async () => {
@@ -40,8 +50,15 @@ export default function ProfileScreen() {
         setDisplayName(data.displayName || "");
         setBio(data.bio || "");
         setPhotoURL(data.photoURL || null);
+        setSignature4(Array.isArray(data.signature4) ? data.signature4.slice(0, 4) : []);
       }
       setLoading(false);
+      // Your bottles, for the Signature 4 picker.
+      if (!getCachedCollection()) {
+        fetchCollection()
+          .then((c) => c && setFragrances(c.fragrances))
+          .catch((e) => console.error("Error loading collection:", e));
+      }
     };
     loadProfile();
   }, []);
@@ -82,7 +99,13 @@ export default function ProfileScreen() {
       // counts, etc.) instead of wiping them on every save.
       await setDoc(
         doc(db, "users", user.uid),
-        { displayName: displayName.trim(), bio: bio.trim(), photoURL, email: user.email },
+        {
+          displayName: displayName.trim(),
+          bio: bio.trim(),
+          photoURL,
+          email: user.email,
+          signature4: signature4.slice(0, 4),
+        },
         { merge: true },
       );
       router.back();
@@ -130,7 +153,7 @@ export default function ProfileScreen() {
             <Ionicons name="camera" size={16} color={colors.onAccent} />
           </View>
         </Pressable>
-        <Text style={[styles.change, { color: colors.accent }]} onPress={handlePickImage}>
+        <Text style={[styles.change, { color: colors.accentText }]} onPress={handlePickImage}>
           Change photo
         </Text>
       </View>
@@ -153,6 +176,14 @@ export default function ProfileScreen() {
         placeholder="A short line about your collection or taste"
         multiline
       />
+
+      <View style={{ marginTop: 8 }}>
+        <Signature4Picker
+          fragrances={fragrances}
+          value={signature4}
+          onChange={setSignature4}
+        />
+      </View>
 
       <View style={{ marginTop: 8 }}>
         <Button title="Save Profile" onPress={handleSave} loading={saving} />

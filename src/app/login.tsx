@@ -74,7 +74,7 @@ export default function LoginScreen() {
           autoComplete="password"
         />
         <Text
-          style={[styles.forgot, { color: colors.accent }]}
+          style={[styles.forgot, { color: colors.accentText }]}
           onPress={() =>
             router.push({
               pathname: "/forgot-password",
@@ -91,7 +91,7 @@ export default function LoginScreen() {
         <SocialSignInButtons />
 
         <Text
-          style={[styles.toggle, { color: colors.accent }]}
+          style={[styles.toggle, { color: colors.accentText }]}
           onPress={() => router.push("/signup")}
         >
           Don&apos;t have an account? Sign up

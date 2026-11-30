@@ -79,14 +79,14 @@ export default function SocialSignInButtons() {
       <Text style={[styles.notice, { color: colors.secondaryText }]}>
         By continuing, you agree to the{" "}
         <Text
-          style={{ color: colors.accent }}
+          style={{ color: colors.accentText }}
           onPress={() => router.push("/terms")}
         >
           Terms & Conditions
         </Text>{" "}
         and{" "}
         <Text
-          style={{ color: colors.accent }}
+          style={{ color: colors.accentText }}
           onPress={() => router.push("/terms")}
         >
           Privacy Policy

@@ -1,6 +1,4 @@
 // Tokens mirror the "Theme Light" / "Theme Dark" variable collections in Figma.
-// MERGE into your existing theme.ts: keep your export names, add `onAccent`,
-// and update the values if you want the new palette.
 
 export type ThemeColors = {
   background: string;
@@ -12,6 +10,7 @@ export type ThemeColors = {
   divider: string;
   accent: string;
   accentBackground: string;
+  accentText: string; // accent-coloured text (meets contrast on background)
   error: string;
   placeholder: string;
   placeholderText: string;
@@ -19,38 +18,44 @@ export type ThemeColors = {
   onAccent: string; // text/icon color on top of `accent`
 };
 
+// v3 "Liveliness": quiet black/white/grey canvas with one mint accent.
+// Colour beyond that comes from the fragrances (see constants/accords.ts).
 export const lightColors: ThemeColors = {
-  background: "#FAF6F0",
+  background: "#F2F4F3",
   card: "#FFFFFF",
-  text: "#1C1714",
-  secondaryText: "#6B6158",
-  tertiaryText: "#A0958A",
-  border: "#E3DACE",
-  divider: "#EBE3D8",
-  accent: "#A8512F",
-  accentBackground: "#F5E4D9",
-  error: "#C0392B",
-  placeholder: "#EBE3D8",
-  placeholderText: "#8A8077",
+  text: "#0B0B0C",
+  secondaryText: "#3E4346",
+  tertiaryText: "#7D8487",
+  // Figma: #0B0B0C at low opacity.
+  border: "rgba(11,11,12,0.14)",
+  divider: "rgba(11,11,12,0.08)",
+  accent: "#1FA874",
+  accentBackground: "#CDEFE0",
+  accentText: "#0A6B48",
+  error: "#D63B3B",
+  placeholder: "#E4E8E6",
+  placeholderText: "#7D8487",
   inputBackground: "#FFFFFF",
-  onAccent: "#FFFFFF",
+  onAccent: "#0B0B0C",
 };
 
 export const darkColors: ThemeColors = {
-  background: "#14110F",
-  card: "#1F1A17",
-  text: "#F6F0E8",
-  secondaryText: "#B9AEA2",
-  tertiaryText: "#7F756A",
-  border: "#3B332C",
-  divider: "#2B241F",
-  accent: "#E39A70",
-  accentBackground: "#3A2418",
-  error: "#FF7A6B",
-  placeholder: "#2B241F",
-  placeholderText: "#9A8F84",
-  inputBackground: "#1F1A17",
-  onAccent: "#1C1714",
+  background: "#0B0B0C",
+  card: "#1C1E20",
+  text: "#FFFFFF",
+  secondaryText: "#B3B8BA",
+  tertiaryText: "#7A8083",
+  // Figma: #FFFFFF at low opacity.
+  border: "rgba(255,255,255,0.14)",
+  divider: "rgba(255,255,255,0.08)",
+  accent: "#2BC48A",
+  accentBackground: "#0C2B20",
+  accentText: "#2BC48A",
+  error: "#FF6B6B",
+  placeholder: "#26292B",
+  placeholderText: "#8A9093",
+  inputBackground: "#1C1E20",
+  onAccent: "#0B0B0C",
 };
 
 export const radii = { sm: 8, md: 10, lg: 12, xl: 16, pill: 28 } as const;

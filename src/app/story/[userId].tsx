@@ -24,7 +24,7 @@ import {
 } from "../../lib/stories";
 
 const STORY_MS = 5000;
-const ACCENT = "#E39A70"; // dark-theme accent; the viewer is always dark
+const ACCENT = "#2BC48A"; // dark-theme accent; the viewer is always dark
 
 type Position = { group: number; story: number };
 

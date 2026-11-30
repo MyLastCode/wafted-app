@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import {
   FlatList,
   Pressable,
@@ -15,6 +15,7 @@ import { FadeInItem } from "../../components/FadeInItem";
 import { PhotoCarousel } from "../../components/PhotoCarousel";
 import { SkeletonBlock } from "../../components/SkeletonBlock";
 import { StoriesRow } from "../../components/StoriesRow";
+import { SpritzButton } from "../../components/liveliness/SpritzButton";
 import { useHiddenIds } from "../../components/UndoToast";
 import Avatar from "../../components/ui/Avatar";
 import { fonts } from "../../constants/fonts";
@@ -31,6 +32,13 @@ import {
 } from "../../lib/stories";
 import { getCachedCollection } from "../../services/collectionCache";
 import { fetchFeed, getCachedPosts, Post } from "../../services/feedCache";
+import {
+  addSpritz,
+  changeSpritzEmoji,
+  loadMySpritzes,
+  removeSpritz,
+  SpritzState,
+} from "../../services/spritz";
 
 function timeAgo(date: Date | null) {
   if (!date) return "";
@@ -112,10 +120,19 @@ export default function FeedScreen() {
   const { colors } = useTheme();
   const cardStyles = styles(colors);
 
+  // Which posts I've spritzed (and with which quick reaction).
+  const [mySpritzes, setMySpritzes] = useState<Map<string, SpritzState>>(new Map());
+  // One write per post at a time, so fast double-taps can't double-count.
+  const spritzInFlight = useRef(new Set<string>());
+
   const loadPosts = useCallback(async () => {
     try {
       const [feed, blocked] = await Promise.all([fetchFeed(), loadBlockedIds()]);
-      setPosts(feed.filter((p) => !blocked.has(p.userId)));
+      const visible = feed.filter((p) => !blocked.has(p.userId));
+      setPosts(visible);
+      loadMySpritzes(visible.map((p) => p.id))
+        .then(setMySpritzes)
+        .catch((e) => console.error("Error loading spritzes:", e));
     } catch (error) {
       console.error("Error loading feed:", error);
     } finally {
@@ -144,6 +161,57 @@ export default function FeedScreen() {
       loadStories();
     }, [loadPosts, loadStories]),
   );
+
+  const applySpritz = (postId: string, state: SpritzState, countBy: number) => {
+    setMySpritzes((prev) => new Map(prev).set(postId, state));
+    if (countBy !== 0) {
+      setPosts((prev) =>
+        prev.map((p) =>
+          p.id === postId
+            ? { ...p, spritzCount: Math.max(0, (p.spritzCount ?? 0) + countBy) }
+            : p,
+        ),
+      );
+    }
+  };
+
+  // Optimistic: the button and count change at once; both roll back if the
+  // write fails.
+  const runSpritz = (
+    postId: string,
+    next: SpritzState,
+    countBy: number,
+    write: () => Promise<void>,
+  ) => {
+    if (spritzInFlight.current.has(postId)) return;
+    const before = mySpritzes.get(postId) ?? { spritzed: false, emoji: null };
+    spritzInFlight.current.add(postId);
+    applySpritz(postId, next, countBy);
+    write()
+      .catch((error) => {
+        console.error("Error saving spritz:", error);
+        applySpritz(postId, before, -countBy);
+      })
+      .finally(() => spritzInFlight.current.delete(postId));
+  };
+
+  const toggleSpritz = (postId: string) => {
+    const spritzed = mySpritzes.get(postId)?.spritzed ?? false;
+    if (spritzed) {
+      runSpritz(postId, { spritzed: false, emoji: null }, -1, () => removeSpritz(postId));
+    } else {
+      runSpritz(postId, { spritzed: true, emoji: null }, 1, () => addSpritz(postId, null));
+    }
+  };
+
+  const pickReaction = (postId: string, emoji: string) => {
+    const spritzed = mySpritzes.get(postId)?.spritzed ?? false;
+    if (spritzed) {
+      runSpritz(postId, { spritzed: true, emoji }, 0, () => changeSpritzEmoji(postId, emoji));
+    } else {
+      runSpritz(postId, { spritzed: true, emoji }, 1, () => addSpritz(postId, emoji));
+    }
+  };
 
   // Pull-to-refresh: drag the list down to re-fetch.
   const handleRefresh = async () => {
@@ -243,16 +311,28 @@ export default function FeedScreen() {
 
             <PhotoCarousel photos={item.photoURLs || []} colors={colors} />
 
-            <AnimatedPressable
-              style={cardStyles.actionsRow}
-              onPress={() => router.push(`/post/${item.id}`)}
-              scaleTo={0.97}
-            >
-              <Ionicons name="chatbubble-outline" size={22} color={colors.text} />
-              <Text style={cardStyles.actionText}>
-                {item.commentCount ? String(item.commentCount) : "Add a comment"}
-              </Text>
-            </AnimatedPressable>
+            <View style={cardStyles.actionsRow}>
+              <SpritzButton
+                count={item.spritzCount ?? 0}
+                reacted={mySpritzes.get(item.id)?.spritzed ?? false}
+                emoji={mySpritzes.get(item.id)?.emoji}
+                onToggle={() => toggleSpritz(item.id)}
+                onPick={(emoji) => pickReaction(item.id, emoji)}
+              />
+              <AnimatedPressable
+                style={cardStyles.commentButton}
+                onPress={() => router.push(`/post/${item.id}`)}
+                scaleTo={0.97}
+                accessibilityLabel={
+                  item.commentCount ? `${item.commentCount} comments` : "Add a comment"
+                }
+              >
+                <Ionicons name="chatbubble-outline" size={21} color={colors.text} />
+                <Text style={cardStyles.actionText}>
+                  {item.commentCount ? String(item.commentCount) : "Comment"}
+                </Text>
+              </AnimatedPressable>
+            </View>
 
             <Text style={cardStyles.caption}>{item.caption}</Text>
             {item.description ? (
@@ -290,10 +370,11 @@ function styles(colors: ThemeColors) {
     actionsRow: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 8,
+      gap: 22,
       marginTop: 12,
       marginBottom: 8,
     },
+    commentButton: { flexDirection: "row", alignItems: "center", gap: 6 },
     actionText: { fontSize: 14, fontWeight: "500", color: colors.text },
     caption: {
       fontFamily: fonts.serifSemiBold,

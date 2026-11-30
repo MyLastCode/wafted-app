@@ -1,15 +1,19 @@
+import { Feather } from "@expo/vector-icons";
 import { createContext, ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { AppState, Pressable, StyleSheet, Text, View } from "react-native";
 import Animated, {
   cancelAnimation,
   Easing,
+  FadeIn,
   FadeInDown,
   FadeOutDown,
   useAnimatedStyle,
+  useReducedMotion,
   useSharedValue,
   withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { motion } from "../constants/motion";
 import { radii } from "../constants/theme";
 import { useTheme } from "../context/ThemeContext";
 
@@ -36,6 +40,7 @@ type Pending = UndoOptions & { key: number };
 
 type UndoContextValue = {
   showUndo: (options: UndoOptions) => void;
+  showSuccess: (message: string) => void;
   hiddenIds: ReadonlySet<string>;
 };
 
@@ -47,16 +52,34 @@ export function useUndoToast() {
   return ctx.showUndo;
 }
 
+// v3 success toast: inverted surface, mint check, auto-dismisses in 2.5 s.
+export function useSuccessToast() {
+  const ctx = useContext(UndoContext);
+  if (!ctx) throw new Error("useSuccessToast must be used inside UndoToastProvider");
+  return ctx.showSuccess;
+}
+
 export function useHiddenIds() {
   return useContext(UndoContext)?.hiddenIds ?? EMPTY;
 }
 
 const EMPTY: ReadonlySet<string> = new Set();
 const DEFAULT_DURATION = 5000;
+const SUCCESS_DURATION = 2500;
+
+// Inverted surface: dark in light mode, light in dark mode. The accent on
+// it uses the other theme's value so it keeps its contrast.
+function inverted(theme: "light" | "dark") {
+  return theme === "dark"
+    ? { bg: "#F2F4F3", fg: "#0B0B0C", accent: "#0A6B48" }
+    : { bg: "#1C1E20", fg: "#FFFFFF", accent: "#2BC48A" };
+}
 
 export function UndoToastProvider({ children }: { children: ReactNode }) {
   const [current, setCurrent] = useState<Pending | null>(null);
   const [hiddenIds, setHiddenIds] = useState<ReadonlySet<string>>(EMPTY);
+  const [success, setSuccess] = useState<{ key: number; message: string } | null>(null);
+  const successTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingRef = useRef<Pending | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const keyRef = useRef(0);
@@ -100,6 +123,15 @@ export function UndoToastProvider({ children }: { children: ReactNode }) {
     [commit],
   );
 
+  const showSuccess = useCallback((message: string) => {
+    if (successTimer.current) clearTimeout(successTimer.current);
+    const key = ++keyRef.current;
+    setSuccess({ key, message });
+    successTimer.current = setTimeout(() => {
+      setSuccess((s) => (s?.key === key ? null : s));
+    }, SUCCESS_DURATION);
+  }, []);
+
   const undo = useCallback(() => {
     const pending = pendingRef.current;
     if (!pending) return;
@@ -120,8 +152,11 @@ export function UndoToastProvider({ children }: { children: ReactNode }) {
   }, [commit]);
 
   return (
-    <UndoContext.Provider value={{ showUndo, hiddenIds }}>
+    <UndoContext.Provider value={{ showUndo, showSuccess, hiddenIds }}>
       {children}
+      {success && !current ? (
+        <SuccessToast key={success.key} message={success.message} />
+      ) : null}
       {current ? (
         <Toast
           key={current.key}
@@ -134,6 +169,40 @@ export function UndoToastProvider({ children }: { children: ReactNode }) {
   );
 }
 
+function SuccessToast({ message }: { message: string }) {
+  const { theme } = useTheme();
+  const insets = useSafeAreaInsets();
+  const reduceMotion = useReducedMotion();
+  const { bg, fg, accent } = inverted(theme);
+  const entering = reduceMotion
+    ? FadeIn.duration(motion.reducedFade.duration)
+    : FadeInDown.springify()
+        .damping(motion.spring.soft.damping)
+        .stiffness(motion.spring.soft.stiffness);
+
+  return (
+    <Animated.View
+      entering={entering}
+      exiting={FadeOutDown.duration(160)}
+      style={[styles.wrap, { bottom: insets.bottom + 64 }]}
+      pointerEvents="none"
+    >
+      <View
+        style={[styles.toast, styles.successToast, { backgroundColor: bg }]}
+        accessibilityRole="alert"
+        accessibilityLiveRegion="polite"
+      >
+        <View style={[styles.check, { backgroundColor: accent }]}>
+          <Feather name="check" size={14} color={theme === "dark" ? "#FFFFFF" : "#0B0B0C"} />
+        </View>
+        <Text style={[styles.message, { color: fg }]} numberOfLines={2}>
+          {message}
+        </Text>
+      </View>
+    </Animated.View>
+  );
+}
+
 function Toast({
   message,
   durationMs,
@@ -143,7 +212,7 @@ function Toast({
   durationMs: number;
   onUndo: () => void;
 }) {
-  const { colors, theme } = useTheme();
+  const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const progress = useSharedValue(1);
 
@@ -156,9 +225,7 @@ function Toast({
     transform: [{ scaleX: progress.get() }],
   }));
 
-  // Always dark, so it reads as a system message on top of either theme.
-  const bg = theme === "dark" ? "#F6F0E8" : "#1C1714";
-  const fg = theme === "dark" ? "#1C1714" : "#F6F0E8";
+  const { bg, fg, accent } = inverted(theme);
 
   return (
     <Animated.View
@@ -183,10 +250,10 @@ function Toast({
           accessibilityLabel="Undo"
           style={({ pressed }) => [styles.undo, pressed && { opacity: 0.6 }]}
         >
-          <Text style={[styles.undoText, { color: colors.accent }]}>Undo</Text>
+          <Text style={[styles.undoText, { color: accent }]}>Undo</Text>
         </Pressable>
         <Animated.View
-          style={[styles.bar, { backgroundColor: colors.accent }, barStyle]}
+          style={[styles.bar, { backgroundColor: accent }, barStyle]}
         />
       </View>
     </Animated.View>
@@ -212,6 +279,14 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   message: { flex: 1, fontSize: 15, fontWeight: "500" },
+  successToast: { paddingRight: 16, gap: 12 },
+  check: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   undo: { paddingHorizontal: 12, paddingVertical: 8 },
   undoText: { fontSize: 15, fontWeight: "700" },
   bar: {

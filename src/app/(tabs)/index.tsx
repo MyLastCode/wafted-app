@@ -1,4 +1,4 @@
-import { Ionicons } from "@expo/vector-icons";
+import { Ionicons, MaterialCommunityIcons } from "@expo/vector-icons";
 import { useFocusEffect, useRouter } from "expo-router";
 import { collection, getDocs, query, where } from "firebase/firestore";
 import { useCallback, useState } from "react";
@@ -21,9 +21,10 @@ import {
 } from "../../lib/scentFamily";
 import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
 import { auth, db } from "../../../firebaseConfig";
-import FragranceImage from "../../components/FragranceImage";
+import { BottleCard } from "../../components/liveliness/BottleCard";
+import { SegmentedControl } from "../../components/liveliness/SegmentedControl";
+import { Signature4 } from "../../components/liveliness/Signature4";
 import MyPostRow from "../../components/MyPostRow";
-import { PressableScale } from "../../components/PressableScale";
 import { MilestoneCelebration } from "../../components/MilestoneCelebration";
 import { ProfileStats } from "../../components/ProfileStats";
 import {
@@ -39,6 +40,7 @@ import { ThemeColors } from "../../constants/theme";
 import { useTheme } from "../../context/ThemeContext";
 import { deletePostWithComments } from "../../lib/deleteAccount";
 import { milestoneToCelebrate } from "../../lib/milestones";
+import { setPreference, usePreferences } from "../../lib/preferences";
 import {
   fetchCollection,
   Fragrance,
@@ -52,6 +54,18 @@ const SCREEN_WIDTH = Dimensions.get("window").width;
 const GRID_ITEM_SIZE = Math.floor(
   (SCREEN_WIDTH - 40 - GRID_GAP * (GRID_COLUMNS - 1)) / GRID_COLUMNS,
 );
+// Shelf view: four standing bottles per glass shelf.
+const SHELF_PER_ROW = 4;
+const SHELF_GAP = 8;
+const SHELF_ITEM_W = Math.floor(
+  (SCREEN_WIDTH - 40 - SHELF_GAP * (SHELF_PER_ROW - 1)) / SHELF_PER_ROW,
+);
+
+function chunk<T>(items: T[], size: number): T[][] {
+  const rows: T[][] = [];
+  for (let i = 0; i < items.length; i += size) rows.push(items.slice(i, i + size));
+  return rows;
+}
 
 type MyPost = {
   id: string;
@@ -119,7 +133,7 @@ export default function CollectionScreen() {
   const [milestone, setMilestone] = useState<number | null>(null);
   const [shareTarget, setShareTarget] = useState<ShareProfileTarget | null>(null);
 
-  const { colors } = useTheme();
+  const { colors, theme } = useTheme();
   const styles = createStyles(colors);
   const showUndo = useUndoToast();
   // Items deleted with an Undo toast still pending (or just deleted).
@@ -182,6 +196,10 @@ export default function CollectionScreen() {
     });
   };
 
+  // Grid | Shelf, remembered on this device. Grid is the default.
+  const { collectionView: view } = usePreferences();
+  const openDetail = (id: string) => router.push(`/detail/${id}`);
+
   const visibleFragrances =
     filter === "all"
       ? shownFragrances
@@ -206,10 +224,18 @@ export default function CollectionScreen() {
 
   return (
     <>
-      <FlatList
+      <FlatList<Fragrance | Fragrance[]>
+        // numColumns can't change on a mounted list, so each view gets its own.
+        key={view}
         style={styles.container}
-        data={visibleFragrances}
-        keyExtractor={(item) => item.id}
+        data={
+          view === "shelf"
+            ? chunk(visibleFragrances, SHELF_PER_ROW)
+            : visibleFragrances
+        }
+        keyExtractor={(item) =>
+          Array.isArray(item) ? `shelf-${item[0]?.id}` : item.id
+        }
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
@@ -218,10 +244,10 @@ export default function CollectionScreen() {
             colors={[colors.accent]}
           />
         }
-        numColumns={GRID_COLUMNS}
+        numColumns={view === "shelf" ? 1 : GRID_COLUMNS}
         columnWrapperStyle={
-          visibleFragrances.length > 0
-            ? { gap: GRID_GAP, marginBottom: GRID_GAP }
+          view === "grid" && visibleFragrances.length > 0
+            ? { gap: GRID_GAP, marginBottom: GRID_GAP + 6 }
             : undefined
         }
         contentContainerStyle={styles.listContent}
@@ -296,6 +322,39 @@ export default function CollectionScreen() {
               </Pressable>
             </View>
 
+            <Signature4
+              title="Signature 4"
+              ids={profile?.signature4 ?? []}
+              fragrances={shownFragrances}
+              onEdit={() => router.push("/profile")}
+              onOpen={openDetail}
+            />
+
+            {shownFragrances.length > 0 ? (
+              <View style={styles.viewToggle}>
+                <SegmentedControl
+                  value={view}
+                  onChange={(v) => setPreference("collectionView", v)}
+                  options={[
+                    {
+                      value: "grid",
+                      label: "Grid",
+                      icon: (c) => (
+                        <MaterialCommunityIcons name="view-grid-outline" size={16} color={c} />
+                      ),
+                    },
+                    {
+                      value: "shelf",
+                      label: "Shelf",
+                      icon: (c) => (
+                        <MaterialCommunityIcons name="bookshelf" size={16} color={c} />
+                      ),
+                    },
+                  ]}
+                />
+              </View>
+            ) : null}
+
             {shownFragrances.length > 0 ? (
               <ScrollView
                 horizontal
@@ -344,24 +403,48 @@ export default function CollectionScreen() {
           </View>
           )
         }
-        renderItem={({ item, index }) => (
-          <Animated.View
-            entering={FadeInDown.delay(Math.min(index, 12) * 50).duration(350)}
-            style={styles.gridItem}
-          >
-            <PressableScale onPress={() => router.push(`/detail/${item.id}`)}>
-              <FragranceImage
-                uri={item.photoURL}
-                name={item.name}
-                brand={item.brand}
-                style={styles.gridImage}
+        renderItem={({ item, index }) =>
+          Array.isArray(item) ? (
+            <Animated.View
+              entering={FadeInDown.delay(Math.min(index, 8) * 40).duration(300)}
+              style={styles.shelfRow}
+            >
+              {/* The glass shelf the bottles stand on, level with their base. */}
+              <View
+                style={[
+                  styles.glassShelf,
+                  {
+                    backgroundColor:
+                      theme === "dark" ? "rgba(255,255,255,0.14)" : "rgba(255,255,255,0.9)",
+                  },
+                ]}
               />
-              <Text style={styles.gridName} numberOfLines={1}>
-                {item.name}
-              </Text>
-            </PressableScale>
-          </Animated.View>
-        )}
+              <View style={styles.shelfBottles}>
+                {item.map((f) => (
+                  <BottleCard
+                    key={f.id}
+                    type="shelf"
+                    fragrance={f}
+                    width={SHELF_ITEM_W}
+                    onPress={() => openDetail(f.id)}
+                  />
+                ))}
+              </View>
+            </Animated.View>
+          ) : (
+            <Animated.View
+              entering={FadeInDown.delay(Math.min(index, 12) * 40).duration(300)}
+              style={styles.gridItem}
+            >
+              <BottleCard
+                type="grid"
+                fragrance={item}
+                size={GRID_ITEM_SIZE}
+                onPress={() => openDetail(item.id)}
+              />
+            </Animated.View>
+          )
+        }
         ListFooterComponent={
           shownPosts.length > 0 ? (
             <View style={styles.postsSection}>
@@ -488,18 +571,24 @@ function createStyles(colors: ThemeColors) {
       lineHeight: 20,
     },
     gridItem: { width: GRID_ITEM_SIZE },
-    gridImage: {
-      width: GRID_ITEM_SIZE,
-      height: GRID_ITEM_SIZE,
-      borderRadius: 12,
-      borderWidth: 1,
+    viewToggle: { marginBottom: 12 },
+    shelfRow: { marginBottom: 22 },
+    shelfBottles: { flexDirection: "row", gap: SHELF_GAP },
+    glassShelf: {
+      position: "absolute",
+      // Matches the bottle area height in BottleCard's shelf type.
+      top: SHELF_ITEM_W * 1.15,
+      left: -6,
+      right: -6,
+      height: 4,
+      borderRadius: 2,
+      borderWidth: StyleSheet.hairlineWidth,
       borderColor: colors.border,
-    },
-    gridName: {
-      fontSize: 11,
-      color: colors.secondaryText,
-      marginTop: 6,
-      textAlign: "center",
+      shadowColor: "#000",
+      shadowOpacity: 0.12,
+      shadowRadius: 4,
+      shadowOffset: { width: 0, height: 3 },
+      elevation: 2,
     },
     postsSection: { marginTop: 28 },
     postsHeader: {

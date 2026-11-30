@@ -190,6 +190,6 @@ function createStyles(colors: ThemeColors) {
       color: colors.tertiaryText,
       marginTop: 4,
     },
-    addLabel: { color: colors.accent, fontWeight: "600" },
+    addLabel: { color: colors.accentText, fontWeight: "600" },
   });
 }

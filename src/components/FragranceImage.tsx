@@ -33,7 +33,7 @@ export default function FragranceImage({ uri, name, brand, style }: Props) {
       <ExpoImage
         source={art}
         // expo-image's style type is stricter than Image's; same shape here.
-        style={[style as object, { backgroundColor: isDark ? "#1F1A17" : "#FAF6F0" }]}
+        style={[style as object, { backgroundColor: isDark ? "#1C1E20" : "#FFFFFF" }]}
         contentFit="contain"
         accessibilityLabel={name ?? undefined}
       />
