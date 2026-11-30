@@ -1,0 +1,100 @@
+import { useRouter } from "expo-router";
+import { useEffect, useState } from "react";
+import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import Animated, { FadeInRight } from "react-native-reanimated";
+import { fonts } from "../constants/fonts";
+import { radii } from "../constants/theme";
+import { useTheme } from "../context/ThemeContext";
+import {
+  buildTasteProfile,
+  recommendFragrances,
+  RecommendedFragrance,
+} from "../lib/recommendations";
+import { fetchCollection, getCachedCollection } from "../services/collectionCache";
+import { BottleCard } from "./liveliness/BottleCard";
+import { SkeletonBlock } from "./SkeletonBlock";
+
+const COUNT = 8;
+
+// "Similar to your shelf": catalog fragrances that share accords and notes
+// with what the user already owns. Tapping one opens the add-and-confirm
+// screen. Renders nothing when there's nothing to suggest (e.g. an empty
+// collection), so it can sit at the top of any add flow.
+export function SuggestedFragrances({
+  title = "Similar to your shelf",
+  // The screen's horizontal padding, so the row can run edge to edge.
+  gutter = 20,
+}: {
+  title?: string;
+  gutter?: number;
+}) {
+  const router = useRouter();
+  const { colors } = useTheme();
+  const { width } = useWindowDimensions();
+  const [items, setItems] = useState<RecommendedFragrance[] | null>(null);
+  // Same tile as Discover: three and a bit visible so the row reads as swipeable.
+  const tile = Math.floor((width - gutter) / 3.4);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const data = getCachedCollection() ?? (await fetchCollection());
+        const owned = data?.fragrances ?? [];
+        if (owned.length === 0) {
+          if (!cancelled) setItems([]);
+          return;
+        }
+        const recs = await recommendFragrances(buildTasteProfile(owned), owned, COUNT);
+        if (!cancelled) setItems(recs);
+      } catch (error) {
+        console.error("Error loading add suggestions:", error);
+        if (!cancelled) setItems([]);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (items && items.length === 0) return null;
+
+  return (
+    <View>
+      <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={{ marginHorizontal: -gutter }}
+        contentContainerStyle={[styles.row, { paddingHorizontal: gutter }]}
+      >
+        {items === null
+          ? [0, 1, 2, 3].map((i) => (
+              <View key={i} style={{ width: tile, gap: 6 }}>
+                <SkeletonBlock width={tile} height={tile} borderRadius={radii.xl} colors={colors} />
+                <SkeletonBlock width={tile * 0.7} height={10} colors={colors} style={styles.center} />
+              </View>
+            ))
+          : items.map((f, i) => (
+              <Animated.View key={f.id} entering={FadeInRight.delay(i * 40).duration(260)}>
+                <BottleCard
+                  type="grid"
+                  fragrance={f}
+                  size={tile}
+                  subtitle={f.reason ? `You like ${f.reason}` : f.brand}
+                  onPress={() =>
+                    router.push({ pathname: "/add-from-catalog", params: { id: f.id } })
+                  }
+                />
+              </Animated.View>
+            ))}
+      </ScrollView>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  title: { fontFamily: fonts.serifSemiBold, fontSize: 17, marginBottom: 12 },
+  row: { gap: 10 },
+  center: { alignSelf: "center" },
+});

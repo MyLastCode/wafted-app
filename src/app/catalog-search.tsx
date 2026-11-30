@@ -10,6 +10,7 @@ import {
   View,
 } from "react-native";
 import FragranceImage from "../components/FragranceImage";
+import { SuggestedFragrances } from "../components/SuggestedFragrances";
 import { ThemeColors } from "../constants/theme";
 import { useTheme } from "../context/ThemeContext";
 import {
@@ -102,9 +103,12 @@ export default function CatalogSearchScreen() {
       />
 
       {searchText.trim().length === 0 ? (
-        <Text style={styles.hint}>
-          Start typing to search {catalog.length.toLocaleString()} fragrances.
-        </Text>
+        <View style={styles.emptyState}>
+          <Text style={styles.hint}>
+            Start typing to search {catalog.length.toLocaleString()} fragrances.
+          </Text>
+          <SuggestedFragrances title="Or start with these" />
+        </View>
       ) : filteredResults.length === 0 && deferredSearch === searchText ? (
         <Text style={styles.hint}>
           No matches. Try a different name, brand, or note — or add it manually
@@ -169,6 +173,7 @@ function createStyles(colors: ThemeColors) {
       backgroundColor: colors.inputBackground,
     },
     hint: { color: colors.tertiaryText, marginTop: 8 },
+    emptyState: { gap: 24 },
     thumb: { width: 44, height: 44, borderRadius: 10, marginRight: 12 },
     resultRow: {
       flexDirection: "row",
