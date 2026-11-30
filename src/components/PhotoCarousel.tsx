@@ -1,8 +1,8 @@
 import { useState } from "react";
+import RemoteImage from "./RemoteImage";
 import {
     Dimensions,
     FlatList,
-    Image,
     NativeScrollEvent,
     NativeSyntheticEvent,
     StyleSheet,
@@ -41,7 +41,7 @@ export function PhotoCarousel({
         onScroll={handleScroll}
         scrollEventThrottle={16}
         renderItem={({ item }) => (
-          <Image source={{ uri: item }} style={styles.image} />
+          <RemoteImage uri={item} style={styles.image} />
         )}
       />
       {photos.length > 1 && (

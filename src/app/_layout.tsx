@@ -13,6 +13,7 @@ import { View } from "react-native";
 import { auth } from "../../firebaseConfig";
 import { SettingsButton } from "../components/SettingsButton";
 import SplashScreen from "../components/SplashScreen";
+import { UndoToastProvider } from "../components/UndoToast";
 import { ThemeProvider, useTheme } from "../context/ThemeContext";
 import { clearBlockedCache } from "../lib/moderation";
 import { loadCatalog } from "../services/catalogCache";
@@ -187,7 +188,9 @@ function RootLayoutNav() {
 export default function RootLayout() {
   return (
     <ThemeProvider>
-      <RootLayoutNav />
+      <UndoToastProvider>
+        <RootLayoutNav />
+      </UndoToastProvider>
     </ThemeProvider>
   );
 }

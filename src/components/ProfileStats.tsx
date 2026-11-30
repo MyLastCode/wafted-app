@@ -62,6 +62,8 @@ function createStyles(colors: ThemeColors) {
       fontSize: 20,
       fontWeight: "700",
       color: colors.text,
+      // Fixed-width digits, so counts don't shift sideways as they change.
+      fontVariant: ["tabular-nums"],
     },
     label: {
       fontSize: 12,

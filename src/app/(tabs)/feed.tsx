@@ -15,6 +15,7 @@ import { FadeInItem } from "../../components/FadeInItem";
 import { PhotoCarousel } from "../../components/PhotoCarousel";
 import { SkeletonBlock } from "../../components/SkeletonBlock";
 import { StoriesRow } from "../../components/StoriesRow";
+import { useHiddenIds } from "../../components/UndoToast";
 import Avatar from "../../components/ui/Avatar";
 import { fonts } from "../../constants/fonts";
 import { ThemeColors } from "../../constants/theme";
@@ -92,6 +93,7 @@ function FeedSkeleton({ colors }: { colors: ThemeColors }) {
 export default function FeedScreen() {
   const router = useRouter();
   const [posts, setPosts] = useState<Post[]>(getCachedPosts() ?? []);
+  const hiddenIds = useHiddenIds();
   // Only show the skeleton when there is nothing cached to display yet.
   const [loading, setLoading] = useState(!getCachedPosts());
   const [refreshing, setRefreshing] = useState(false);
@@ -159,7 +161,7 @@ export default function FeedScreen() {
       <FlatList
         style={cardStyles.container}
         contentContainerStyle={cardStyles.listContent}
-        data={posts}
+        data={posts.filter((p) => !hiddenIds.has(p.id))}
         keyExtractor={(item) => item.id}
         ListHeaderComponent={
           <StoriesRow

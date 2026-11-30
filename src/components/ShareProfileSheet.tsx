@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Modal, Platform, Pressable, Share, StyleSheet, Text, View } from "react-native";
+import { Platform, Share, StyleSheet, Text, View } from "react-native";
+import { BottomSheet } from "./BottomSheet";
 import { fonts } from "../constants/fonts";
 import { radii, ThemeColors } from "../constants/theme";
 import { useTheme } from "../context/ThemeContext";
@@ -52,15 +53,11 @@ export function ShareProfileSheet({
   };
 
   return (
-    <Modal
+    <BottomSheet
       visible={target !== null}
-      transparent
-      animationType="fade"
-      onRequestClose={onClose}
+      onClose={onClose}
+      style={styles.sheet}
     >
-      <Pressable style={styles.backdrop} onPress={onClose}>
-        {/* Stops taps on the sheet itself from closing it. */}
-        <Pressable style={styles.sheet} onPress={() => {}}>
           <View style={styles.header}>
             <Avatar name={target?.displayName} photoURL={target?.photoURL} size={56} />
             <Text style={styles.name} numberOfLines={1}>
@@ -90,29 +87,14 @@ export function ShareProfileSheet({
             />
             <Button title="Done" variant="outline" onPress={onClose} />
           </View>
-        </Pressable>
-      </Pressable>
-    </Modal>
+    </BottomSheet>
   );
 }
 
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
-    backdrop: {
-      flex: 1,
-      justifyContent: "flex-end",
-      backgroundColor: "rgba(0,0,0,0.4)",
-    },
-    sheet: {
-      backgroundColor: colors.card,
-      borderTopLeftRadius: radii.xl,
-      borderTopRightRadius: radii.xl,
-      paddingHorizontal: 20,
-      paddingTop: 24,
-      paddingBottom: 34,
-      alignItems: "center",
-    },
-    header: { alignItems: "center", gap: 6, marginBottom: 20 },
+    sheet: { paddingHorizontal: 20, alignItems: "center" },
+    header: { alignItems: "center", gap: 6, marginTop: 12, marginBottom: 20 },
     name: {
       fontFamily: fonts.serifSemiBold,
       fontSize: 20,
@@ -123,6 +105,7 @@ function createStyles(colors: ThemeColors) {
     qrCard: {
       padding: 8,
       borderRadius: radii.xl,
+      borderCurve: "continuous",
       backgroundColor: "#FFFFFF",
       borderWidth: 1,
       borderColor: colors.border,

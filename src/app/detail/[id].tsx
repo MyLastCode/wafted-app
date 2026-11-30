@@ -7,7 +7,6 @@ import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
-  Image,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -16,6 +15,8 @@ import {
 } from "react-native";
 import { auth, db } from "../../../firebaseConfig";
 import FragranceImage from "../../components/FragranceImage";
+import RemoteImage from "../../components/RemoteImage";
+import { useUndoToast } from "../../components/UndoToast";
 import Button from "../../components/ui/Button";
 import Chip from "../../components/ui/Chip";
 import TextField from "../../components/ui/TextField";
@@ -39,6 +40,7 @@ const HERO_HEIGHT = 300;
 export default function FragranceDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const showUndo = useUndoToast();
   const [name, setName] = useState("");
   const [brand, setBrand] = useState("");
   const [notes, setNotes] = useState("");
@@ -47,7 +49,6 @@ export default function FragranceDetailScreen() {
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [deleting, setDeleting] = useState(false);
   // Other collectors' fragrances open here too, read-only.
   const [isOwner, setIsOwner] = useState(false);
 
@@ -134,29 +135,18 @@ export default function FragranceDetailScreen() {
     }
   };
 
+  // Goes straight back to the collection with an Undo toast; the fragrance
+  // is only deleted once the toast times out.
   const handleDelete = () => {
     if (!id) return;
-    Alert.alert(
-      "Delete Fragrance",
-      `Remove "${name || "this fragrance"}" from your collection? This can't be undone.`,
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Delete",
-          style: "destructive",
-          onPress: async () => {
-            setDeleting(true);
-            try {
-              await deleteDoc(doc(db, "fragrances", id));
-              router.back();
-            } catch (error) {
-              console.error("Error deleting fragrance:", error);
-              setDeleting(false);
-            }
-          },
-        },
-      ],
-    );
+    router.back();
+    showUndo({
+      message: `Removed ${name.trim() || "fragrance"}`,
+      hideIds: [id],
+      onCommit: () => deleteDoc(doc(db, "fragrances", id)),
+      onError: () =>
+        Alert.alert("Couldn't delete fragrance", "It's back in your collection."),
+    });
   };
 
   if (loading)
@@ -192,7 +182,7 @@ export default function FragranceDetailScreen() {
     >
       <Pressable onPress={handlePickImage} disabled={!isOwner}>
         {photoURL ? (
-          <Image source={{ uri: photoURL }} style={styles.hero} resizeMode="cover" />
+          <RemoteImage uri={photoURL} style={styles.hero} />
         ) : bottleArtFor(brand, name) ? (
           <FragranceImage name={name} brand={brand} style={styles.hero} />
         ) : (
@@ -282,13 +272,13 @@ export default function FragranceDetailScreen() {
                 title="Save Changes"
                 onPress={handleSave}
                 loading={saving}
-                disabled={deleting || uploading || !name.trim()}
+                disabled={uploading || !name.trim()}
               />
               <Button
-                title={deleting ? "Deleting..." : "Delete Fragrance"}
+                title="Delete Fragrance"
                 variant="danger"
                 onPress={handleDelete}
-                disabled={deleting || saving}
+                disabled={saving}
               />
             </View>
           </>

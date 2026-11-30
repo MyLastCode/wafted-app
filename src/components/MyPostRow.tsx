@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Image, Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import RemoteImage from "./RemoteImage";
 import { radii } from "../constants/theme";
 import { useTheme } from "../context/ThemeContext";
 import Button from "./ui/Button";
@@ -44,7 +45,7 @@ export default function MyPostRow({
       ]}
     >
       {photoURL ? (
-        <Image source={{ uri: photoURL }} style={styles.thumb} />
+        <RemoteImage uri={photoURL} style={styles.thumb} />
       ) : (
         <View style={[styles.thumb, { backgroundColor: colors.placeholder }]} />
       )}
@@ -90,10 +91,11 @@ const styles = StyleSheet.create({
     gap: 14,
     padding: 12,
     borderRadius: radii.xl,
+    borderCurve: "continuous",
     borderWidth: 1,
     alignItems: "center",
   },
-  thumb: { width: 84, height: 84, borderRadius: radii.lg },
+  thumb: { width: 84, height: 84, borderRadius: radii.lg, borderCurve: "continuous" },
   caption: { fontSize: 15, fontWeight: "700" },
   meta: { fontSize: 12 },
   buttons: { flexDirection: "row", gap: 8, marginTop: 6 },

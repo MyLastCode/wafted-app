@@ -31,6 +31,7 @@ import {
   ShareProfileTarget,
 } from "../../components/ShareProfileSheet";
 import { SkeletonBlock } from "../../components/SkeletonBlock";
+import { useHiddenIds, useUndoToast } from "../../components/UndoToast";
 import Avatar from "../../components/ui/Avatar";
 import Button from "../../components/ui/Button";
 import { fonts } from "../../constants/fonts";
@@ -120,6 +121,11 @@ export default function CollectionScreen() {
 
   const { colors } = useTheme();
   const styles = createStyles(colors);
+  const showUndo = useUndoToast();
+  // Items deleted with an Undo toast still pending (or just deleted).
+  const hiddenIds = useHiddenIds();
+  const shownFragrances = fragrances.filter((f) => !hiddenIds.has(f.id));
+  const shownPosts = myPosts.filter((p) => !hiddenIds.has(p.id));
 
   const loadData = useCallback(async () => {
     try {
@@ -163,33 +169,23 @@ export default function CollectionScreen() {
     }, [loadData, loadMyPosts]),
   );
 
+  // Disappears now; the real delete waits for the Undo toast to time out.
   const handleDeletePost = (post: MyPost) => {
-    Alert.alert(
-      "Delete Post",
-      "This can't be undone. Its comments will be deleted too.",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Delete",
-          style: "destructive",
-          onPress: async () => {
-            try {
-              await deletePostWithComments(post.id);
-              setMyPosts((prev) => prev.filter((p) => p.id !== post.id));
-            } catch (error) {
-              console.error("Error deleting post:", error);
-              Alert.alert("Couldn't delete post", "Please try again.");
-            }
-          },
-        },
-      ],
-    );
+    showUndo({
+      message: "Post deleted",
+      hideIds: [post.id],
+      onCommit: async () => {
+        await deletePostWithComments(post.id);
+        setMyPosts((prev) => prev.filter((p) => p.id !== post.id));
+      },
+      onError: () => Alert.alert("Couldn't delete post", "Please try again."),
+    });
   };
 
   const visibleFragrances =
     filter === "all"
-      ? fragrances
-      : fragrances.filter((f) => scentFamiliesOf(f).has(filter));
+      ? shownFragrances
+      : shownFragrances.filter((f) => scentFamiliesOf(f).has(filter));
 
   // Pull-to-refresh: re-fetch the collection and posts together.
   const handleRefresh = async () => {
@@ -246,7 +242,7 @@ export default function CollectionScreen() {
 
             <View style={{ marginBottom: 16 }}>
               <ProfileStats
-                fragranceCount={fragrances.length}
+                fragranceCount={shownFragrances.length}
                 followerCount={profile?.followerCount ?? 0}
                 followingCount={profile?.followingCount ?? 0}
                 colors={colors}
@@ -300,7 +296,7 @@ export default function CollectionScreen() {
               </Pressable>
             </View>
 
-            {fragrances.length > 0 ? (
+            {shownFragrances.length > 0 ? (
               <ScrollView
                 horizontal
                 showsHorizontalScrollIndicator={false}
@@ -328,7 +324,7 @@ export default function CollectionScreen() {
           </Animated.View>
         }
         ListEmptyComponent={
-          fragrances.length > 0 ? (
+          shownFragrances.length > 0 ? (
             <View style={styles.emptyState}>
               <Text style={styles.emptyText}>
                 No{" "}
@@ -367,16 +363,16 @@ export default function CollectionScreen() {
           </Animated.View>
         )}
         ListFooterComponent={
-          myPosts.length > 0 ? (
+          shownPosts.length > 0 ? (
             <View style={styles.postsSection}>
               <View style={styles.postsHeader}>
                 <Text style={styles.postsTitle}>My Posts</Text>
                 <Text style={styles.postsCount}>
-                  {myPosts.length} {myPosts.length === 1 ? "post" : "posts"}
+                  {shownPosts.length} {shownPosts.length === 1 ? "post" : "posts"}
                 </Text>
               </View>
               <View style={{ gap: 12 }}>
-                {myPosts.map((post) => (
+                {shownPosts.map((post) => (
                   <MyPostRow
                     key={post.id}
                     caption={post.caption}

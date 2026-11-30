@@ -10,7 +10,7 @@ import {
 } from "firebase/firestore";
 import { useEffect, useState } from "react";
 import {
-  ActivityIndicator,
+  Alert,
   Animated,
   Dimensions,
   FlatList,
@@ -74,14 +74,31 @@ export default function UserProfileScreen() {
   const {
     isFollowing,
     loading: followLoading,
-    busy,
     toggleFollow,
+    isSaving: followSaving,
   } = useFollow(id ?? null);
 
   const [bounce] = useState(() => new Animated.Value(1));
 
+  const bumpFollowers = (by: number) =>
+    setProfile((p) => (p ? { ...p, followerCount: Math.max(0, p.followerCount + by) } : p));
+
+  // The button and the follower count change right away; both roll back if
+  // the write fails.
   const handleTogglePress = () => {
-    toggleFollow();
+    if (followSaving()) return;
+    const delta = isFollowing ? -1 : 1;
+    const wasFollowing = isFollowing;
+    bumpFollowers(delta);
+    toggleFollow().then((result) => {
+      if (result === "failed") {
+        bumpFollowers(-delta);
+        Alert.alert(
+          wasFollowing ? "Couldn't unfollow" : "Couldn't follow",
+          "Check your connection and try again.",
+        );
+      }
+    });
     Animated.sequence([
       Animated.timing(bounce, {
         toValue: 1.12,
@@ -272,24 +289,17 @@ export default function UserProfileScreen() {
                     { transform: [{ scale: bounce }] },
                   ]}
                   onPress={handleTogglePress}
-                  disabled={followLoading || busy}
+                  disabled={followLoading}
                   scaleTo={0.95}
                 >
-                  {busy ? (
-                    <ActivityIndicator
-                      size="small"
-                      color={isFollowing ? colors.text : colors.onAccent}
-                    />
-                  ) : (
-                    <Text
-                      style={[
-                        styles.followButtonText,
-                        isFollowing && styles.followButtonTextActive,
-                      ]}
-                    >
-                      {isFollowing ? "Following" : "Follow"}
-                    </Text>
-                  )}
+                  <Text
+                    style={[
+                      styles.followButtonText,
+                      isFollowing && styles.followButtonTextActive,
+                    ]}
+                  >
+                    {isFollowing ? "Following" : "Follow"}
+                  </Text>
                 </AnimatedPressable>
                 <Pressable
                   style={styles.moreButton}

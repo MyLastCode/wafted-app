@@ -54,6 +54,7 @@ const styles = StyleSheet.create({
   input: {
     borderWidth: 1,
     borderRadius: radii.md,
+    borderCurve: "continuous",
     paddingHorizontal: 14,
     paddingVertical: 13,
     fontSize: 16,

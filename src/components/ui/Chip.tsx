@@ -51,6 +51,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: 18,
+    borderCurve: "continuous",
   },
   dot: { width: 8, height: 8, borderRadius: 4 },
 });

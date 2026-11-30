@@ -2,6 +2,7 @@ import { Image as ExpoImage } from "expo-image";
 import { Image, ImageStyle, StyleProp } from "react-native";
 import { useTheme } from "../context/ThemeContext";
 import { bottleArtFor } from "../lib/bottleArt";
+import RemoteImage from "./RemoteImage";
 
 // Dark bottle on white (light mode), light bottle on black (dark mode).
 const BOTTLE_LIGHT = require("../../assets/images/default-bottle-light.png");
@@ -22,7 +23,7 @@ export default function FragranceImage({ uri, name, brand, style }: Props) {
   const isDark = theme === "dark";
 
   if (uri) {
-    return <Image source={{ uri }} style={style} resizeMode="cover" />;
+    return <RemoteImage uri={uri} style={style} accessibilityLabel={name ?? undefined} />;
   }
 
   const art = bottleArtFor(brand, name);

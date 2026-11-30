@@ -1,4 +1,5 @@
-import { Modal, Pressable, StyleSheet, Text } from "react-native";
+import { Pressable, StyleSheet, Text } from "react-native";
+import { BottomSheet } from "./BottomSheet";
 import { radii, ThemeColors } from "../constants/theme";
 import { useTheme } from "../context/ThemeContext";
 
@@ -27,15 +28,7 @@ export function ActionSheet({
   const styles = createStyles(colors);
 
   return (
-    <Modal
-      visible={config !== null}
-      transparent
-      animationType="fade"
-      onRequestClose={onClose}
-    >
-      <Pressable style={styles.backdrop} onPress={onClose}>
-        {/* Stops taps on the sheet itself from closing it. */}
-        <Pressable style={styles.sheet} onPress={() => {}}>
+    <BottomSheet visible={config !== null} onClose={onClose}>
           {config?.title ? <Text style={styles.title}>{config.title}</Text> : null}
           {config?.options.map((option) => (
             <Pressable
@@ -67,27 +60,12 @@ export function ActionSheet({
           >
             <Text style={[styles.optionText, { fontWeight: "600" }]}>Cancel</Text>
           </Pressable>
-        </Pressable>
-      </Pressable>
-    </Modal>
+    </BottomSheet>
   );
 }
 
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
-    backdrop: {
-      flex: 1,
-      justifyContent: "flex-end",
-      backgroundColor: "rgba(0,0,0,0.4)",
-    },
-    sheet: {
-      backgroundColor: colors.card,
-      borderTopLeftRadius: radii.xl,
-      borderTopRightRadius: radii.xl,
-      paddingHorizontal: 16,
-      paddingTop: 12,
-      paddingBottom: 34,
-    },
     title: {
       fontSize: 13,
       color: colors.secondaryText,
@@ -98,6 +76,7 @@ function createStyles(colors: ThemeColors) {
       paddingVertical: 15,
       alignItems: "center",
       borderRadius: radii.md,
+      borderCurve: "continuous",
     },
     pressed: { backgroundColor: colors.divider },
     cancel: {

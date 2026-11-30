@@ -26,6 +26,7 @@ import {
 import { auth, db } from "../../../firebaseConfig";
 import { FadeInItem } from "../../components/FadeInItem";
 import { PhotoCarousel } from "../../components/PhotoCarousel";
+import { useHiddenIds, useUndoToast } from "../../components/UndoToast";
 import Avatar from "../../components/ui/Avatar";
 import { fonts } from "../../constants/fonts";
 import { ThemeColors } from "../../constants/theme";
@@ -74,6 +75,9 @@ export default function PostDetailScreen() {
   const [sending, setSending] = useState(false);
   const listRef = useRef<FlatList>(null);
   const router = useRouter();
+  const showUndo = useUndoToast();
+  const hiddenIds = useHiddenIds();
+  const shownComments = comments.filter((c) => !hiddenIds.has(c.id));
   const myUid = auth.currentUser?.uid;
 
   const { colors } = useTheme();
@@ -185,18 +189,20 @@ export default function PostDetailScreen() {
     });
   };
 
-  const deleteComment = async (comment: Comment) => {
+  const deleteComment = (comment: Comment) => {
     if (!id) return;
-    try {
-      const batch = writeBatch(db);
-      batch.delete(doc(db, "posts", id, "comments", comment.id));
-      batch.update(doc(db, "posts", id), { commentCount: increment(-1) });
-      await batch.commit();
-      setComments((prev) => prev.filter((c) => c.id !== comment.id));
-    } catch (error) {
-      console.error("Error deleting comment:", error);
-      Alert.alert("Couldn't delete comment", "Please try again.");
-    }
+    showUndo({
+      message: "Comment deleted",
+      hideIds: [comment.id],
+      onCommit: async () => {
+        const batch = writeBatch(db);
+        batch.delete(doc(db, "posts", id, "comments", comment.id));
+        batch.update(doc(db, "posts", id), { commentCount: increment(-1) });
+        await batch.commit();
+        setComments((prev) => prev.filter((c) => c.id !== comment.id));
+      },
+      onError: () => Alert.alert("Couldn't delete comment", "Please try again."),
+    });
   };
 
   // Long-press a comment: delete it if it's yours (or on your post), and
@@ -207,15 +213,7 @@ export default function PostDetailScreen() {
     const deleteOption = {
       label: "Delete comment",
       destructive: true,
-      onPress: () =>
-        Alert.alert("Delete comment?", "This can't be undone.", [
-          { text: "Cancel", style: "cancel" },
-          {
-            text: "Delete",
-            style: "destructive",
-            onPress: () => deleteComment(comment),
-          },
-        ]),
+      onPress: () => deleteComment(comment),
     };
     if (comment.userId === myUid) {
       menu.openOptions([deleteOption]);
@@ -257,7 +255,7 @@ export default function PostDetailScreen() {
         ref={listRef}
         style={styles.container}
         contentContainerStyle={styles.listContent}
-        data={comments}
+        data={shownComments}
         keyExtractor={(item) => item.id}
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={
@@ -309,11 +307,11 @@ export default function PostDetailScreen() {
 
               <View style={styles.divider} />
               <Text style={styles.commentsHeading}>
-                {comments.length === 0
+                {shownComments.length === 0
                   ? "Comments"
-                  : `Comments · ${comments.length}`}
+                  : `Comments · ${shownComments.length}`}
               </Text>
-              {comments.length === 0 ? (
+              {shownComments.length === 0 ? (
                 <View style={styles.emptyComments}>
                   <Ionicons
                     name="chatbubble-outline"

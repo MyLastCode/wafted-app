@@ -58,6 +58,7 @@ export default function Button({
           paddingVertical: small ? 7 : 14,
           paddingHorizontal: small ? 14 : 20,
           borderRadius: small ? 18 : variant === "soft" ? radii.lg : radii.pill,
+          borderCurve: "continuous",
           opacity: disabled ? 0.5 : pressed ? 0.85 : 1,
         },
         style,
