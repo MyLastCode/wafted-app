@@ -40,18 +40,22 @@ export function StoriesRow({
     >
       {/* Your bubble: opens your story if you have one, otherwise adds one. */}
       <View style={styles.item}>
-        <Pressable
-          onPress={() => (myGroup ? onOpen(myGroup.userId) : onAdd())}
-          accessibilityRole="button"
-          accessibilityLabel={myGroup ? "View your story" : "Share what you're wearing"}
-        >
-          <Ring
-            active={!!myGroup && hasUnseen(myGroup, seenIds)}
-            hasStory={!!myGroup}
-            colors={colors}
+        {/* The "+" badge sits on top of the avatar but is a sibling of its
+            button, not a child: a button can't contain another button. */}
+        <View>
+          <Pressable
+            onPress={() => (myGroup ? onOpen(myGroup.userId) : onAdd())}
+            accessibilityRole="button"
+            accessibilityLabel={myGroup ? "View your story" : "Share what you're wearing"}
           >
-            <Avatar name={myName} photoURL={myPhotoURL} size={AVATAR} />
-          </Ring>
+            <Ring
+              active={!!myGroup && hasUnseen(myGroup, seenIds)}
+              hasStory={!!myGroup}
+              colors={colors}
+            >
+              <Avatar name={myName} photoURL={myPhotoURL} size={AVATAR} />
+            </Ring>
+          </Pressable>
           <Pressable
             style={styles.addBadge}
             onPress={onAdd}
@@ -61,7 +65,7 @@ export function StoriesRow({
           >
             <Ionicons name="add" size={14} color={colors.onAccent} />
           </Pressable>
-        </Pressable>
+        </View>
         <Text style={styles.name} numberOfLines={1}>
           {myGroup ? "Your story" : "Wearing today"}
         </Text>
