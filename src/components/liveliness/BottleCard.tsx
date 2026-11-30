@@ -32,7 +32,14 @@ export type BottleFragrance = {
 };
 
 type Props =
-  | { type: "grid"; fragrance: BottleFragrance; size: number; onPress?: () => void }
+  | {
+      type: "grid";
+      fragrance: BottleFragrance;
+      size: number;
+      // A second line under the name (Discover shows why it was picked).
+      subtitle?: string | null;
+      onPress?: () => void;
+    }
   | { type: "shelf"; fragrance: BottleFragrance; width: number; onPress?: () => void }
   | { type: "signature-slot"; fragrance: BottleFragrance; onPress?: () => void }
   | { type: "empty"; width?: number; height?: number; label?: string; onPress?: () => void };
@@ -263,12 +270,27 @@ function BottleCardBase(props: Props) {
       <View
         accessible
         accessibilityRole="button"
-        accessibilityLabel={`${f.name}${f.brand ? `, ${f.brand}` : ""}`}
+        accessibilityLabel={`${f.name}${f.brand ? `, ${f.brand}` : ""}${
+          props.subtitle ? `. ${props.subtitle}` : ""
+        }`}
       >
         <Tile fragrance={f} width={props.size} height={props.size} radius={radii.xl} />
-        <Text style={[styles.gridName, { color: colors.secondaryText }]} numberOfLines={1}>
+        <Text
+          style={[
+            styles.gridName,
+            props.subtitle
+              ? { color: colors.text, fontWeight: "600" }
+              : { color: colors.secondaryText },
+          ]}
+          numberOfLines={1}
+        >
           {f.name}
         </Text>
+        {props.subtitle ? (
+          <Text style={[styles.gridSubtitle, { color: colors.secondaryText }]} numberOfLines={1}>
+            {props.subtitle}
+          </Text>
+        ) : null}
       </View>
     </PressableScale>
   );
@@ -281,6 +303,7 @@ export const SIGNATURE_SLOT = { width: SLOT_W, height: SLOT_H };
 const styles = StyleSheet.create({
   center: { alignItems: "center", justifyContent: "center" },
   gridName: { fontSize: 13, marginTop: 6, textAlign: "center" },
+  gridSubtitle: { fontSize: 11, marginTop: 2, textAlign: "center" },
   slotName: { fontSize: 12, marginTop: 6, textAlign: "center" },
   glow: { position: "absolute", bottom: -10, left: 0 },
   lifted: {

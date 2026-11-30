@@ -3,6 +3,7 @@ import { useRouter } from "expo-router";
 import { collection, getDocs, limit, query, where } from "firebase/firestore";
 import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import {
+  Dimensions,
   FlatList,
   Pressable,
   RefreshControl,
@@ -18,6 +19,7 @@ import { auth, db } from "../../../firebaseConfig";
 import { AnimatedPressable } from "../../components/AnimatedPressable";
 import { FadeInItem } from "../../components/FadeInItem";
 import FragranceImage from "../../components/FragranceImage";
+import { BottleCard } from "../../components/liveliness/BottleCard";
 import { SkeletonBlock } from "../../components/SkeletonBlock";
 import Avatar from "../../components/ui/Avatar";
 import { fonts } from "../../constants/fonts";
@@ -68,7 +70,9 @@ type ResultRow =
 const SUGGESTION_COUNT = 3;
 // "Fragrances for you" is a swipeable row, so it can show more.
 const FRAGRANCE_SUGGESTION_COUNT = 10;
-const FRAGRANCE_TILE = 76;
+// Same tile as the Collection grid, a little smaller so the next one peeks
+// in at the edge and the row reads as swipeable.
+const FRAGRANCE_TILE = Math.floor((Dimensions.get("window").width - 20) / 3.4);
 
 const PAGE_SIZE = 50;
 const FRAGRANCE_CHUNK_SIZE = 10; // Firestore "in" query limit we're targeting
@@ -483,25 +487,14 @@ export default function DiscoverScreen() {
                 contentContainerStyle={styles.fragranceRow}
               >
                 {suggestedFragrances.map((f) => (
-                  <AnimatedPressable
+                  <BottleCard
                     key={f.id}
-                    style={styles.fragranceTile}
-                    scaleTo={0.96}
+                    type="grid"
+                    fragrance={f}
+                    size={FRAGRANCE_TILE}
+                    subtitle={f.reason ? `You like ${f.reason}` : f.brand}
                     onPress={() => router.push(`/fragrance/${f.id}`)}
-                  >
-                    <FragranceImage
-                      uri={f.photoURL}
-                      name={f.name}
-                      brand={f.brand}
-                      style={styles.fragranceImage}
-                    />
-                    <Text style={styles.tileName} numberOfLines={1}>
-                      {f.name}
-                    </Text>
-                    <Text style={styles.tileReason} numberOfLines={1}>
-                      {f.reason ? `You like ${f.reason}` : f.brand}
-                    </Text>
-                  </AnimatedPressable>
+                  />
                 ))}
               </ScrollView>
             </View>
@@ -753,28 +746,7 @@ function createStyles(colors: ThemeColors) {
     // "Fragrances for you": small fixed-size tiles in a horizontal scroller
     // that runs edge to edge (the negative margin undoes the page padding).
     fragranceScroller: { marginHorizontal: -20 },
-    fragranceRow: { paddingHorizontal: 20, gap: 12 },
-    fragranceTile: { width: FRAGRANCE_TILE },
-    fragranceImage: {
-      width: FRAGRANCE_TILE,
-      height: FRAGRANCE_TILE,
-      borderRadius: 12,
-      borderWidth: 1,
-      borderColor: colors.border,
-    },
-    tileName: {
-      fontSize: 12,
-      fontWeight: "600",
-      color: colors.text,
-      textAlign: "center",
-      marginTop: 6,
-    },
-    tileReason: {
-      fontSize: 11,
-      color: colors.secondaryText,
-      textAlign: "center",
-      marginTop: 2,
-    },
+    fragranceRow: { paddingHorizontal: 20, gap: 10 },
     card: {
       width: 112,
       alignItems: "center",

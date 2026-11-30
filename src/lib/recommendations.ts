@@ -90,6 +90,9 @@ export type RecommendedFragrance = {
   brand: string;
   photoURL: string | null;
   reason: string | null;
+  // For the aura and bottle tint on the tile.
+  accords: string[];
+  notes?: string;
 };
 
 // Fetches catalog entries sharing the user's top accords, then ranks them
@@ -140,6 +143,8 @@ export async function recommendFragrances(
           brand: data.brand || "",
           photoURL: data.photoURL || null,
           reason: reason ? capitalize(reason) : null,
+          accords: Array.isArray(data.accords) ? data.accords : [],
+          notes: typeof data.notes === "string" ? data.notes : undefined,
         },
       };
     })
