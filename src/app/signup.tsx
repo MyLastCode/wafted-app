@@ -1,6 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { LinearGradient } from "expo-linear-gradient";
 import { useFocusEffect, useRouter } from "expo-router";
 import {
     createUserWithEmailAndPassword,
@@ -18,6 +17,7 @@ import {
 } from "react-native";
 import { auth, db } from "../../firebaseConfig";
 import SocialSignInButtons from "../components/SocialSignInButtons";
+import { TopoHero } from "../components/topo/TopoHero";
 import Button from "../components/ui/Button";
 import TextField from "../components/ui/TextField";
 import { authErrorMessage } from "../lib/authErrors";
@@ -93,9 +93,7 @@ export default function SignUpScreen() {
       style={{ flex: 1, backgroundColor: colors.background }}
       keyboardShouldPersistTaps="handled"
     >
-      <LinearGradient colors={["#1E120C", "#D08A52"]} style={styles.hero}>
-        <Text style={styles.heroTitle}>Join Scented Roots</Text>
-      </LinearGradient>
+      <TopoHero phrases={["Start your scent map."]} height={250} />
 
       <View style={styles.form}>
         <Text style={[styles.title, { color: colors.text }]}>
@@ -175,8 +173,6 @@ export default function SignUpScreen() {
 }
 
 const styles = StyleSheet.create({
-  hero: { height: 230, padding: 24, justifyContent: "flex-end" },
-  heroTitle: { color: "#fff", fontSize: 30, fontWeight: "700" },
   form: { padding: 20, paddingTop: 22, gap: 12 },
   title: { fontSize: 26, fontWeight: "700" },
   termsRow: {

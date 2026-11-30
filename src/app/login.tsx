@@ -1,15 +1,21 @@
-import { Ionicons } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { useState } from "react";
 import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
 import { auth } from "../../firebaseConfig";
 import SocialSignInButtons from "../components/SocialSignInButtons";
+import { TopoHero } from "../components/topo/TopoHero";
 import Button from "../components/ui/Button";
 import TextField from "../components/ui/TextField";
 import { useTheme } from "../context/ThemeContext";
 import { authErrorMessage } from "../lib/authErrors";
+
+// Rotated in the header, a few seconds each.
+const HERO_PHRASES = [
+  "Map the scents that make you.",
+  "Every scent leaves a trail.",
+  "Curate your scent story.",
+];
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -41,16 +47,7 @@ export default function LoginScreen() {
       contentContainerStyle={{ flexGrow: 1 }}
       keyboardShouldPersistTaps="handled"
     >
-      <LinearGradient colors={["#1E120C", "#D08A52"]} style={styles.hero}>
-        <Ionicons
-          name="flask-outline"
-          size={120}
-          color="rgba(255,255,255,0.25)"
-          style={styles.heroIcon}
-        />
-        <Text style={styles.heroLabel}>MY COLLECTION</Text>
-        <Text style={styles.heroTitle}>Curate your{"\n"}scent story.</Text>
-      </LinearGradient>
+      <TopoHero phrases={HERO_PHRASES} />
 
       <View style={styles.form}>
         <Text style={[styles.title, { color: colors.text }]}>Log In</Text>
@@ -102,18 +99,6 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  hero: { height: 340, padding: 24, justifyContent: "flex-end" },
-  heroIcon: { position: "absolute", alignSelf: "center", top: 90 },
-  heroLabel: {
-    position: "absolute",
-    top: 70,
-    left: 24,
-    color: "rgba(255,255,255,0.85)",
-    fontSize: 11,
-    fontWeight: "600",
-    letterSpacing: 1.6,
-  },
-  heroTitle: { color: "#fff", fontSize: 36, fontWeight: "700", lineHeight: 44 },
   form: { padding: 20, paddingTop: 28, gap: 14 },
   title: { fontSize: 28, fontWeight: "700" },
   subtitle: { fontSize: 14, marginTop: -8 },
