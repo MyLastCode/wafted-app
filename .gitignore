@@ -47,3 +47,6 @@ firestore-debug.log
 
 # Firebase CLI deploy cache
 .firebase/
+
+# Figma exports (kept locally, not in git)
+design/

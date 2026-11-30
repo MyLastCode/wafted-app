@@ -3,33 +3,36 @@
 A social mobile app for cataloging, tracking, and sharing your fragrance collection. I built it as a personal project to learn full-stack mobile development with React Native, TypeScript, and Firebase.
 
 <p align="center">
-  <img src="./screenshots/lm-login.jpg" width="200" alt="Login screen" />
-  <img src="./screenshots/feed.jpg" width="200" alt="Feed screen" />
-  <img src="./screenshots/fragrance-detail.jpg" width="200" alt="Fragrance detail screen" />
+  <img src="./screenshots/v3-collection-grid-light.jpg" width="200" alt="Collection grid with Signature 4, light mode" />
+  <img src="./screenshots/v3-collection-shelf-dark.jpg" width="200" alt="Collection shelf view, dark mode" />
+  <img src="./screenshots/v3-fragrance-detail-light.jpg" width="200" alt="Fragrance detail with accord aura and main accords, light mode" />
 </p>
 <p align="center">
-  <img src="./screenshots/add-fragrance.jpg" width="200" alt="Add fragrance screen" />
-  <img src="./screenshots/lm_post-details.jpg" width="200" alt="Post detail with comments" />
+  <img src="./screenshots/v3-fragrance-detail-dark.jpg" width="200" alt="Fragrance detail, dark mode" />
+  <img src="./screenshots/v3-add-to-collection-light.jpg" width="200" alt="Added to your shelf toast after adding a bottle" />
+  <img src="./screenshots/v3-settings-dark.jpg" width="200" alt="Sounds and haptics settings, dark mode" />
 </p>
+<p align="center"><sub>Screens from the v3 "Liveliness" design in Figma, which the app is built to match. Fragrance names are placeholder data.</sub></p>
 
 ## Features
 
 - **Accounts:** email/password sign-up with a Terms checkbox, required email verification, and forgot/reset password, all through Firebase Authentication
-- **Personal collection:** add fragrances manually or from the shared catalog, with photos, notes, and full edit/delete support. A grid view filters by scent family (Woody, Fresh, Sweet)
+- **Personal collection:** add fragrances manually or from the shared catalog, with photos, notes, and full edit/delete support. Switch between a grid (filterable by scent family) and a "shelf" of standing bottles, and pin a Signature 4 to your profile
+- **Accord auras:** every bottle gets a soft gradient made from its top accord families, and detail pages break a fragrance down into main accords with percentages
 - **Searchable catalog:** about 10,000 entries seeded from a public Kaggle dataset, searchable by name, brand, or note. Detail pages show accords and a top/middle/base note pyramid
-- **Social feed:** post about a fragrance with multiple photos (swipeable carousel), a caption, and a description
+- **Social feed:** post about a fragrance with multiple photos (swipeable carousel), a caption, and a description. React with a "spritz" (long-press for quick reactions)
 - **Comments and follows:** comment threads on posts, following other collectors, and follower/following counts on profiles
 - **Discover:** search for other collectors and browse their collections
 - **Light and dark themes:** follows the system setting or a saved preference
 - **Designed in Figma first:** every screen was laid out in Figma in light and dark modes, and the color tokens in `src/constants/theme.ts` match the Figma variables one to one
-- **UI polish:** animated splash screen, screen transitions, staggered list fade-ins, skeleton loading states, and press feedback throughout
+- **UI polish:** animated splash screen, screen transitions, staggered list fade-ins, skeleton loading states, undo instead of "are you sure?" on deletes, and press feedback throughout. A few reward moments (like adding a bottle) get motion and haptics; everything respects Reduce Motion
 
 ## Tech Stack
 
 - **App:** React Native, Expo SDK 58, Expo Router (file-based routing), TypeScript
 - **Backend:** Firebase Authentication and Cloud Firestore
 - **Images:** Cloudinary (unsigned uploads)
-- **Animation:** `react-native-reanimated`, `expo-linear-gradient`
+- **Animation and feel:** `react-native-reanimated`, `react-native-gesture-handler`, `@shopify/react-native-skia` (accord auras), `expo-haptics`, `expo-audio`
 - **Tooling:** ESLint (`eslint-config-expo`), React Compiler, EAS Build
 
 ## Project Structure
@@ -106,7 +109,7 @@ The catalog was seeded from the [Fragrantica Perfumes dataset](https://www.kaggl
 
 ## Roadmap
 
-- Refresh the screenshots for the new UI, including dark mode
+- Replace the design previews with screenshots captured from the running app
 - Custom app icon
 - Two-factor authentication on sign-in
 - Real Terms of Service and Privacy Policy (the in-app Terms are placeholder text)
