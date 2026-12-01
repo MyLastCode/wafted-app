@@ -8,3 +8,4 @@ catalog.json
 catalog.csv
 # Local virtualenv.
 .venv/
+__pycache__/
