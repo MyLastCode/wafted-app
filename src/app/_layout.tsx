@@ -153,6 +153,7 @@ function RootLayoutNav() {
           options={{ headerShown: false, gestureEnabled: false, animation: "fade" }}
         />
         <Stack.Screen name="follow-requests" options={{ title: "Follow Requests" }} />
+        <Stack.Screen name="family/[key]" options={{ title: "" }} />
         <Stack.Screen
           name="forgot-password"
           options={{ title: "Reset Password" }}

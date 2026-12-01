@@ -15,12 +15,15 @@ import {
   View,
   ViewStyle,
 } from "react-native";
+import { onAuthStateChanged } from "firebase/auth";
 import { auth, db } from "../../../firebaseConfig";
 import { AnimatedPressable } from "../../components/AnimatedPressable";
 import { FadeInItem } from "../../components/FadeInItem";
 import FragranceImage from "../../components/FragranceImage";
 import { BottleCard } from "../../components/liveliness/BottleCard";
 import { RandomPicks } from "../../components/RandomPicks";
+import { FamilyGrid } from "../../components/discover/FamilyGrid";
+import { ScentOfTheDay } from "../../components/discover/ScentOfTheDay";
 import { SkeletonBlock } from "../../components/SkeletonBlock";
 import Avatar from "../../components/ui/Avatar";
 import { fonts } from "../../constants/fonts";
@@ -351,21 +354,29 @@ export default function DiscoverScreen() {
   }, [reloadKey]);
 
   // The catalog is usually already in memory (the root layout warms it up
-  // at sign-in), so this is instant after the first launch.
+  // at sign-in), so this is instant after the first launch. It waits for a
+  // signed-in user: the tabs can mount for a moment before the redirect to
+  // Log In, and the rules (rightly) refuse catalog reads when signed out.
   useEffect(() => {
     let cancelled = false;
-    loadCatalog((fresh) => {
-      if (!cancelled) setCatalog(fresh);
-    })
-      .then((items) => {
-        if (!cancelled) setCatalog(items);
+    let started = false;
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (!user || started || cancelled) return;
+      started = true;
+      loadCatalog((fresh) => {
+        if (!cancelled) setCatalog(fresh);
       })
-      .catch((error) => {
-        console.error("Error loading catalog:", error);
-        if (!cancelled) setCatalogError(true);
-      });
+        .then((items) => {
+          if (!cancelled) setCatalog(items);
+        })
+        .catch((error) => {
+          console.error("Error loading catalog:", error);
+          if (!cancelled) setCatalogError(true);
+        });
+    });
     return () => {
       cancelled = true;
+      unsubscribe();
     };
   }, []);
 
@@ -533,6 +544,18 @@ export default function DiscoverScreen() {
                 ))}
               </View>
             </View>
+          )}
+
+          {!searching && catalog.length > 0 && (
+            <>
+              <View style={styles.section}>
+                <ScentOfTheDay catalog={catalog} />
+              </View>
+              <View style={styles.section}>
+                <Text style={styles.sectionTitle}>Explore by scent family</Text>
+                <FamilyGrid catalog={catalog} />
+              </View>
+            </>
           )}
 
           {searching && resultCount > 0 && (
