@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 165" width="240" height="330">
+<defs><linearGradient id="g-tdh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0a35c"/><stop offset="1" stop-color="#b8702e"/></linearGradient></defs>
+<rect x="42" y="18" width="36" height="26" rx="2" fill="#e07a2f"/>
+<rect x="42" y="18" width="36" height="4" rx="2" fill="#f0a265"/>
+<rect x="70" y="18" width="8" height="26" rx="2" fill="#b85f20"/>
+<rect x="46" y="44" width="28" height="7" fill="#c9ced3"/>
+<rect x="22" y="51" width="76" height="99" rx="6" fill="#f2e6d6" stroke="#a88b63" stroke-width="1.4"/>
+<rect x="28" y="57" width="64" height="87" rx="3" fill="url(#g-tdh)"/>
+<rect x="38" y="88" width="44" height="18" fill="#f8f1e7" fill-opacity="0.9"/>
+<path d="M45 97 Q47.0 96.2 49 97 Q51.0 97.8 53 97 Q55.0 96.2 57 97 Q59.0 97.8 61 97 Q63.0 96.2 65 97 Q67.0 97.8 69 97 Q71.0 96.2 73 97" fill="none" stroke="#5b3415" stroke-width="1.4" stroke-linecap="round"/>
+<rect x="29" y="59" width="3" height="80" rx="1.5" fill="#ffffff" fill-opacity="0.45"/>
+</svg>

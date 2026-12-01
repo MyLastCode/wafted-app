@@ -68,6 +68,42 @@ const ENTRIES: Entry[] = [
   { brand: "versace", names: ["eros"], art: require("../../assets/bottles/versace-eros.svg") },
   { brand: "marcjacobs", names: ["daisy"], art: require("../../assets/bottles/marc-jacobs-daisy.svg") },
   { brand: "dior", names: ["jadore"], art: require("../../assets/bottles/dior-jadore.svg") },
+  // Bestsellers added 2026-12 (names as the catalog spells them, normalized).
+  { brand: "yvessaintlaurent", names: ["y"], art: require("../../assets/bottles/ysl-y.svg") },
+  { brand: "yvessaintlaurent", names: ["blackopium"], art: require("../../assets/bottles/ysl-black-opium.svg") },
+  { brand: "prada", names: ["lunarossacarbon"], art: require("../../assets/bottles/prada-luna-rossa-carbon.svg") },
+  { brand: "valentino", names: ["uomoborninroma", "valentinouomoborninroma", "borninromauomo"], art: require("../../assets/bottles/valentino-born-in-roma-uomo.svg") },
+  { brand: "valentino", names: ["donnaborninroma", "valentinodonnaborninroma", "borninromadonna"], art: require("../../assets/bottles/valentino-born-in-roma-donna.svg") },
+  { brand: "jeanpaulgaultier", names: ["ultramale"], art: require("../../assets/bottles/jpg-ultra-male.svg") },
+  { brand: "jeanpaulgaultier", names: ["lebeau", "lebeauleparfum"], art: require("../../assets/bottles/jpg-le-beau.svg") },
+  { brand: "armani", names: ["code", "armanicode"], art: require("../../assets/bottles/armani-code.svg") },
+  { brand: "armani", names: ["strongerwithyou", "emporioarmanistrongerwithyou"], art: require("../../assets/bottles/armani-stronger-with-you.svg") },
+  { brand: "dior", names: ["missdior", "missdior2012"], art: require("../../assets/bottles/dior-miss-dior.svg") },
+  { brand: "dior", names: ["hommeintense", "diorhommeintense", "hommeintense2007", "hommeintense2011", "hommeintense2025"], art: require("../../assets/bottles/dior-homme-intense.svg") },
+  { brand: "chanel", names: ["cocomademoiselle"], art: require("../../assets/bottles/chanel-coco-mademoiselle.svg") },
+  { brand: "chanel", names: ["allurehommesport"], art: require("../../assets/bottles/chanel-allure-homme-sport.svg") },
+  { brand: "tomford", names: ["oudwood"], art: require("../../assets/bottles/tom-ford-oud-wood.svg") },
+  { brand: "tomford", names: ["lostcherry"], art: require("../../assets/bottles/tom-ford-lost-cherry.svg") },
+  { brand: "creed", names: ["greenirishtweed"], art: require("../../assets/bottles/creed-green-irish-tweed.svg") },
+  { brand: "creed", names: ["silvermountainwater"], art: require("../../assets/bottles/creed-silver-mountain-water.svg") },
+  { brand: "azzaro", names: ["themostwanted", "mostwanted"], art: require("../../assets/bottles/azzaro-the-most-wanted.svg") },
+  { brand: "rabanne", names: ["invictus"], art: require("../../assets/bottles/rabanne-invictus.svg") },
+  { brand: "dolceandgabbana", names: ["lightblue"], art: require("../../assets/bottles/dg-light-blue.svg") },
+  { brand: "gucci", names: ["bloom", "guccibloom"], art: require("../../assets/bottles/gucci-bloom.svg") },
+  { brand: "hermes", names: ["terredhermes"], art: require("../../assets/bottles/hermes-terre-dhermes.svg") },
+  { brand: "viktorandrolf", names: ["spicebomb"], art: require("../../assets/bottles/vr-spicebomb.svg") },
+  { brand: "arianagrande", names: ["cloud"], art: require("../../assets/bottles/ariana-grande-cloud.svg") },
+  { brand: "kayali", names: ["vanilla28", "vanilla"], art: require("../../assets/bottles/kayali-vanilla-28.svg") },
+  { brand: "maisonmargiela", names: ["jazzclub", "replicajazzclub"], art: require("../../assets/bottles/margiela-jazz-club.svg") },
+  { brand: "maisonmargiela", names: ["bythefireplace", "replicabythefireplace"], art: require("../../assets/bottles/margiela-by-the-fireplace.svg") },
+  { brand: "initio", names: ["sideeffect"], art: require("../../assets/bottles/initio-side-effect.svg") },
+  { brand: "lattafa", names: ["khamrah"], art: require("../../assets/bottles/lattafa-khamrah.svg") },
+  { brand: "armaf", names: ["clubdenuitintenseman", "cdnim"], art: require("../../assets/bottles/armaf-club-de-nuit-intense-man.svg") },
+  { brand: "byredo", names: ["gypsywater"], art: require("../../assets/bottles/byredo-gypsy-water.svg") },
+  { brand: "parfumsdemarly", names: ["delina"], art: require("../../assets/bottles/pdm-delina.svg") },
+  { brand: "carolinaherrera", names: ["badboy"], art: require("../../assets/bottles/ch-bad-boy.svg") },
+  { brand: "montblanc", names: ["explorer"], art: require("../../assets/bottles/montblanc-explorer.svg") },
+  { brand: "burberry", names: ["her", "burberryher"], art: require("../../assets/bottles/burberry-her.svg") },
 ];
 
 // Different spellings of the same house in the catalog and in what people type.
@@ -86,6 +122,16 @@ const BRAND_ALIASES: Record<string, string> = {
   vandr: "viktorandrolf",
   lancomeparis: "lancome",
   herrera: "carolinaherrera",
+  emporioarmani: "armani",
+  maisonmartinmargiela: "maisonmargiela",
+  margiela: "maisonmargiela",
+  kayalifragrances: "kayali",
+  lattafaperfumes: "lattafa",
+  initioparfumsprives: "initio",
+  hermesparis: "hermes",
+  dolcegabbana: "dolceandgabbana",
+  dg: "dolceandgabbana",
+  azzaroparis: "azzaro",
 };
 
 // Concentration words that don't change the bottle enough to need their
@@ -127,21 +173,21 @@ export function bottleArtFor(
   if (!name) return null;
   const rawBrand = normalize(brand ?? "");
   const b = BRAND_ALIASES[rawBrand] ?? rawBrand;
-  let n = normalize(name);
+  const n = normalize(name);
 
-  // People sometimes include the brand in the name ("Dior Sauvage").
-  if (b && n.startsWith(b) && n.length > b.length) {
-    const withoutBrand = n.slice(b.length);
-    if (LOOKUP.has(`${b}|${withoutBrand}`)) n = withoutBrand;
-  }
-
-  const exact = LOOKUP.get(`${b}|${n}`);
-  if (exact) return exact;
-
-  for (const suffix of CONCENTRATION_SUFFIXES) {
-    if (n.endsWith(suffix) && n.length > suffix.length) {
-      const base = LOOKUP.get(`${b}|${n.slice(0, -suffix.length)}`);
-      if (base) return base;
+  // Try the name as written and without the brand in front ("Dior Sauvage",
+  // "Gucci Bloom"), each with and without a concentration word at the end
+  // ("Sauvage Eau de Parfum").
+  const names = [n];
+  if (b && n.startsWith(b) && n.length > b.length) names.push(n.slice(b.length));
+  for (const candidate of names) {
+    const exact = LOOKUP.get(`${b}|${candidate}`);
+    if (exact) return exact;
+    for (const suffix of CONCENTRATION_SUFFIXES) {
+      if (candidate.endsWith(suffix) && candidate.length > suffix.length) {
+        const base = LOOKUP.get(`${b}|${candidate.slice(0, -suffix.length)}`);
+        if (base) return base;
+      }
     }
   }
   return null;

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 165" width="240" height="330">
+<defs><linearGradient id="g-cdn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2e3034"/><stop offset="1" stop-color="#0c0c0e"/></linearGradient></defs>
+<rect x="42" y="12" width="36" height="32" rx="3" fill="#c4c9ce"/>
+<rect x="42" y="17" width="36" height="1.4" fill="#8f959c"/>
+<rect x="42" y="22" width="36" height="1.4" fill="#8f959c"/>
+<rect x="42" y="27" width="36" height="1.4" fill="#8f959c"/>
+<rect x="42" y="32" width="36" height="1.4" fill="#8f959c"/>
+<rect x="42" y="37" width="36" height="1.4" fill="#8f959c"/>
+<rect x="42" y="42" width="36" height="1.4" fill="#8f959c"/>
+<rect x="46" y="44" width="28" height="7" fill="#2a2b2f"/>
+<rect x="28" y="51" width="64" height="99" rx="4" fill="url(#g-cdn)" stroke="#000000" stroke-width="1"/>
+<rect x="38" y="90" width="44" height="22" rx="1.5" fill="#c4c9ce"/>
+<path d="M45 101 Q47.0 100.2 49 101 Q51.0 101.8 53 101 Q55.0 100.2 57 101 Q59.0 101.8 61 101 Q63.0 100.2 65 101 Q67.0 101.8 69 101 Q71.0 100.2 73 101" fill="none" stroke="#1d1e21" stroke-width="1.4" stroke-linecap="round"/>
+<rect x="32" y="55" width="3" height="88" rx="1.5" fill="#ffffff" fill-opacity="0.18"/>
+</svg>

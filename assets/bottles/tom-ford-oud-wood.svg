@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 165" width="240" height="330">
+<defs><linearGradient id="g-tom-ford-oud-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4a33"/><stop offset="1" stop-color="#3c271a"/></linearGradient></defs>
+<rect x="42" y="16" width="36" height="30" rx="2" fill="#17171a"/>
+<rect x="42" y="40" width="36" height="6" fill="#c9a45a"/>
+<rect x="45" y="19" width="3" height="18" rx="1.5" fill="#ffffff" fill-opacity="0.15"/>
+<rect x="46" y="46" width="28" height="8" fill="#c9a45a"/>
+<rect x="24" y="54" width="72" height="96" rx="6" fill="url(#g-tom-ford-oud-wood)" stroke="#2a1a10" stroke-width="1.2"/>
+<rect x="38" y="84" width="44" height="28" rx="1.5" fill="#d8b56b" stroke="#9d7c3a" stroke-width="0.8"/>
+<path d="M45 93 Q47.0 91.9 49 93 Q51.0 94.1 53 93 Q55.0 91.9 57 93 Q59.0 94.1 61 93 Q63.0 91.9 65 93 Q67.0 94.1 69 93 Q71.0 91.9 73 93" fill="none" stroke="#3a2b12" stroke-width="1.6" stroke-linecap="round"/>
+<path d="M49 102 Q51.0 101.2 53 102 Q55.0 102.8 57 102 Q59.0 101.2 61 102 Q63.0 102.8 65 102 Q67.0 101.2 69 102" fill="none" stroke="#3a2b12" stroke-width="1.1" stroke-linecap="round"/>
+<rect x="28" y="59" width="3" height="82" rx="1.5" fill="#ffffff" fill-opacity="0.22"/>
+<rect x="24" y="140" width="72" height="10" rx="4" fill="#000000" fill-opacity="0.18"/>
+</svg>
