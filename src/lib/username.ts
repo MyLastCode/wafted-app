@@ -15,6 +15,8 @@ const RESERVED = new Set([
   "administrator",
   "support",
   "help",
+  "wafted",
+  "wafted_app",
   "scentedroots",
   "scented_roots",
   "official",

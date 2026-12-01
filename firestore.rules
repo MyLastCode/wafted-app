@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Firestore security rules for Scented Roots.
+// Firestore security rules for wafted.
 // Deploy with: npx firebase-tools deploy --only firestore --project <your-project-id>
 //
 // The app has no server, so these rules are the only thing stopping a

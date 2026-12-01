@@ -270,7 +270,7 @@ export default function OnboardingScreen() {
         contentContainerStyle={{ paddingBottom: insets.bottom + 120 }}
         keyboardShouldPersistTaps="handled"
       >
-        <TopoHero phrases={[current.title]} height={230} label="WELCOME TO SCENTED ROOTS" />
+        <TopoHero phrases={[current.title]} height={230} />
 
         {/* The checklist: four stops on a line, ticked as they're done. */}
         <View style={styles.checklist} accessibilityRole="tablist">
@@ -422,7 +422,7 @@ export default function OnboardingScreen() {
                     value: false,
                     icon: "earth" as const,
                     title: "Public",
-                    body: "Anyone on Scented Roots can see your collection, posts and stories, and follow you straight away.",
+                    body: "Anyone on wafted can see your collection, posts and stories, and follow you straight away.",
                   },
                   {
                     value: true,

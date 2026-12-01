@@ -49,7 +49,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
   // and in the provisioning profile, or the iOS build fails. Off until that's
   // set up: build with ENABLE_ASSOCIATED_DOMAINS=1 to turn it on. Without it,
   // shared links on iPhone open the web page (hosting/u.html), whose
-  // "Open in ScentedRoots" button still opens the app.
+  // "Open in wafted" button still opens the app.
   const enableAssociatedDomains = process.env.ENABLE_ASSOCIATED_DOMAINS === "1";
   const ios = enableAssociatedDomains
     ? {

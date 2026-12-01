@@ -1,4 +1,6 @@
-# Scented Roots 🌿
+# wafted
+
+*Every scent leaves a trail.* (Formerly Scented Roots.)
 
 A social mobile app for cataloging, tracking, and sharing your fragrance collection. I built it as a personal project to learn full-stack mobile development with React Native, TypeScript, and Firebase.
 

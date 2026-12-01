@@ -38,8 +38,8 @@ export function ShareProfileSheet({
   const handleShare = async () => {
     if (!target) return;
     const message = isSelf
-      ? `Follow my fragrance collection on ScentedRoots: ${link}`
-      : `Check out ${name}'s fragrance collection on ScentedRoots: ${link}`;
+      ? `Follow my fragrance collection on wafted: ${link}`
+      : `Check out ${name}'s fragrance collection on wafted: ${link}`;
     try {
       // iOS shows `url` as a rich link and appends it itself, so only pass
       // the text there; Android only reads `message`.
