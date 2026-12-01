@@ -49,6 +49,14 @@
       "expo-web-browser",
       "expo-apple-authentication",
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "wafted uses your photos so you can add pictures of your bottles and what you're wearing today.",
+          "cameraPermission": "wafted uses your camera so you can snap your bottles and what you're wearing today.",
+          "microphonePermission": false
+        }
+      ],
+      [
         "expo-audio",
         {
           "microphonePermission": false,
