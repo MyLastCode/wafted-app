@@ -43,6 +43,7 @@ import {
 type DiscoverUser = {
   id: string;
   displayName: string;
+  username: string | null;
   bio: string;
   photoURL: string | null;
   followerCount: number;
@@ -207,6 +208,7 @@ export default function DiscoverScreen() {
           return {
             id: d.id,
             displayName: data.displayName || "Unnamed Collector",
+            username: typeof data.username === "string" ? data.username : null,
             bio: data.bio || "",
             photoURL: data.photoURL || null,
             followerCount: data.followerCount || 0,
@@ -365,7 +367,11 @@ export default function DiscoverScreen() {
   const visibleUsers = useMemo(() => {
     const q = searchText.trim().toLowerCase();
     if (!q) return users;
-    return users.filter((u) => u.displayName.toLowerCase().includes(q));
+    // "@ana" and "ana" both match the @username as well as the name.
+    const handle = q.replace(/^@+/, "");
+    return users.filter(
+      (u) => u.displayName.toLowerCase().includes(q) || (!!u.username && u.username.includes(handle)),
+    );
   }, [users, searchText]);
 
   const fragranceResults = useMemo(
@@ -601,6 +607,9 @@ export default function DiscoverScreen() {
             <View style={styles.rowText}>
               <Text style={styles.name} numberOfLines={1}>
                 {row.user.displayName}
+                {row.user.username ? (
+                  <Text style={styles.nameHandle}> @{row.user.username}</Text>
+                ) : null}
               </Text>
               <RowSubtitle item={row.user} colors={colors} />
             </View>
@@ -783,6 +792,7 @@ function createStyles(colors: ThemeColors) {
       fontSize: 16,
       color: colors.text,
     },
+    nameHandle: { fontFamily: undefined, fontSize: 13, color: colors.secondaryText },
     bio: { fontSize: 13, color: colors.secondaryText, marginTop: 2 },
     notesText: {
       fontSize: 13,

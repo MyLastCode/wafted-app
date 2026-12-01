@@ -17,6 +17,7 @@ import { AddRewardProvider } from "../components/liveliness/AddReward";
 import { UndoToastProvider } from "../components/UndoToast";
 import { ThemeProvider, useTheme } from "../context/ThemeContext";
 import { clearBlockedCache } from "../lib/moderation";
+import { refreshOnboarding, resetOnboarding, useOnboardingStatus } from "../lib/onboarding";
 import { loadCatalog } from "../services/catalogCache";
 import { clearCollectionCache } from "../services/collectionCache";
 import { clearFeedCache, fetchFeed } from "../services/feedCache";
@@ -33,6 +34,15 @@ const OPEN_ROUTES = new Set(["reset-password"]);
 // Shared profile links (src/app/u/[id].tsx). If one is opened before the
 // person has signed in, it's remembered and opened once they have.
 const RESUMABLE_ROUTES = new Set(["u", "user"]);
+// Screens a new user can reach while the welcome checklist is unfinished:
+// the checklist itself, and the add-a-fragrance flow its last step opens.
+const ONBOARDING_ROUTES = new Set([
+  "onboarding",
+  "catalog-search",
+  "add-from-catalog",
+  "add-fragrance",
+  "terms",
+]);
 
 // A profile opened from a link still gets a back button to the tabs.
 export const unstable_settings = { anchor: "(tabs)" };
@@ -45,6 +55,7 @@ function RootLayoutNav() {
   const pathname = usePathname();
   const pendingLink = useRef<string | null>(null);
   const { theme, colors } = useTheme();
+  const onboarding = useOnboardingStatus(user?.uid);
 
   const [fontsLoaded] = useFonts({
     Inter_400Regular,
@@ -56,6 +67,7 @@ function RootLayoutNav() {
     return onAuthStateChanged(auth, (firebaseUser) => {
       setUser(firebaseUser);
       if (firebaseUser) {
+        refreshOnboarding(firebaseUser.uid);
         fetchFeed().catch(() => {});
         // Warm up the catalog so Catalog Search opens instantly.
         loadCatalog().catch(() => {});
@@ -65,6 +77,7 @@ function RootLayoutNav() {
         clearFeedCache();
         clearCollectionCache();
         clearBlockedCache();
+        resetOnboarding();
       }
       setInitializing(false);
     });
@@ -86,14 +99,19 @@ function RootLayoutNav() {
       if (!PUBLIC_ROUTES.has(first)) router.replace("/login");
     } else if (!user.emailVerified) {
       if (!onVerify && first !== "terms") router.replace("/verify-email");
-    } else if (PUBLIC_ROUTES.has(first) || onVerify) {
+    } else if (onboarding === "unknown") {
+      // Wait to find out before sending them anywhere (the splash covers this).
+      return;
+    } else if (onboarding === "needed") {
+      if (!ONBOARDING_ROUTES.has(first)) router.replace("/onboarding");
+    } else if (PUBLIC_ROUTES.has(first) || onVerify || first === "onboarding") {
       router.replace("/feed");
       const next = pendingLink.current;
       pendingLink.current = null;
       // Pushed on top of the Feed so Back still works.
       if (next) router.push(next as Href);
     }
-  }, [user, initializing, segments, pathname, router]);
+  }, [user, initializing, onboarding, segments, pathname, router]);
 
   // Hand off from the native splash to the in-app one as soon as fonts are
   // ready; the in-app splash stays up until auth state is known.
@@ -125,6 +143,10 @@ function RootLayoutNav() {
         <Stack.Screen name="signup" options={{ headerShown: false }} />
         <Stack.Screen name="terms" options={{ title: "Terms & Conditions" }} />
         <Stack.Screen name="verify-email" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="onboarding"
+          options={{ headerShown: false, gestureEnabled: false, animation: "fade" }}
+        />
         <Stack.Screen
           name="forgot-password"
           options={{ title: "Reset Password" }}
@@ -181,7 +203,9 @@ function RootLayoutNav() {
           }}
         />
       </Stack>
-      {initializing ? <SplashScreen /> : null}
+      {initializing || (user?.emailVerified && onboarding === "unknown") ? (
+        <SplashScreen />
+      ) : null}
     </View>
   );
 }

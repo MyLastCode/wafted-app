@@ -50,3 +50,6 @@ firestore-debug.log
 
 # Figma exports (kept locally, not in git)
 design/
+
+# Firebase emulator logs
+*-debug.log

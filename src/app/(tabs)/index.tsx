@@ -263,6 +263,11 @@ export default function CollectionScreen() {
                 <Text style={styles.displayName} numberOfLines={1}>
                   {profile?.displayName || "Add your name"}
                 </Text>
+                {profile?.username ? (
+                  <Text style={[styles.handle, { color: colors.secondaryText }]} numberOfLines={1}>
+                    @{profile.username}
+                  </Text>
+                ) : null}
                 <ProfileStats
                   inline
                   fragranceCount={shownFragrances.length}
@@ -508,6 +513,7 @@ function createStyles(colors: ThemeColors) {
       letterSpacing: -0.5,
       color: colors.text,
     },
+    handle: { fontSize: 14, marginTop: -6 },
     statCount: {
       fontSize: 14,
       color: colors.secondaryText,

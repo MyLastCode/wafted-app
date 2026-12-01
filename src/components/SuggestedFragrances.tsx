@@ -2,6 +2,7 @@ import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import Animated, { FadeInRight } from "react-native-reanimated";
+import { AccordFamily } from "../constants/accords";
 import { fonts } from "../constants/fonts";
 import { radii } from "../constants/theme";
 import { useTheme } from "../context/ThemeContext";
@@ -20,42 +21,61 @@ const COUNT = 8;
 // with what the user already owns. Tapping one opens the add-and-confirm
 // screen. Renders nothing when there's nothing to suggest (e.g. an empty
 // collection), so it can sit at the top of any add flow.
+//
+// `seedFamilies` adds scent families the user says they like, so someone
+// with an empty collection (the welcome checklist) still gets picks.
 export function SuggestedFragrances({
   title = "Similar to your shelf",
   // The screen's horizontal padding, so the row can run edge to edge.
   gutter = 20,
+  seedFamilies = [],
 }: {
   title?: string;
   gutter?: number;
+  seedFamilies?: AccordFamily[];
 }) {
   const router = useRouter();
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
-  const [items, setItems] = useState<RecommendedFragrance[] | null>(null);
+  // Results tagged with the seeds they were made for, so changing the
+  // seeds shows the loading tiles until the new picks arrive.
+  const [result, setResult] = useState<{ key: string; items: RecommendedFragrance[] } | null>(
+    null,
+  );
   // Same tile as Discover: three and a bit visible so the row reads as swipeable.
   const tile = Math.floor((width - gutter) / 3.4);
 
+  const seedKey = seedFamilies.join(",");
+  const items = result?.key === seedKey ? result.items : null;
+
   useEffect(() => {
     let cancelled = false;
+    const setItems = (list: RecommendedFragrance[]) => {
+      if (!cancelled) setResult({ key: seedKey, items: list });
+    };
     (async () => {
       try {
         const data = getCachedCollection() ?? (await fetchCollection());
         const owned = data?.fragrances ?? [];
-        if (owned.length === 0) {
-          if (!cancelled) setItems([]);
+        // "fresh-aquatic" → accords "fresh" and "aquatic", the words the
+        // catalog uses.
+        const seeds = seedKey ? seedKey.split(",").map((f) => ({ accords: f.split("-") })) : [];
+        if (owned.length === 0 && seeds.length === 0) {
+          setItems([]);
           return;
         }
-        const recs = await recommendFragrances(buildTasteProfile(owned), owned, COUNT);
-        if (!cancelled) setItems(recs);
+        const profile = buildTasteProfile([...owned, ...seeds, ...seeds]);
+        const recs = await recommendFragrances(profile, owned, COUNT);
+        setItems(recs);
       } catch (error) {
         console.error("Error loading add suggestions:", error);
-        if (!cancelled) setItems([]);
+        setItems([]);
       }
     })();
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [seedKey]);
 
   if (items && items.length === 0) return null;
 

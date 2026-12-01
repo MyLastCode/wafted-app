@@ -47,6 +47,7 @@ type Fragrance = {
 
 type Profile = {
   displayName: string;
+  username: string | null;
   bio: string;
   photoURL: string | null;
   followerCount: number;
@@ -142,6 +143,7 @@ export default function UserProfileScreen() {
         const data = profileSnap.data();
         setProfile({
           displayName: data.displayName || "Unnamed Collector",
+          username: typeof data.username === "string" ? data.username : null,
           bio: data.bio || "",
           photoURL: data.photoURL || null,
           followerCount: data.followerCount || 0,
@@ -241,6 +243,11 @@ export default function UserProfileScreen() {
                 <Text style={styles.displayName} numberOfLines={1}>
                   {profile?.displayName}
                 </Text>
+                {profile?.username ? (
+                  <Text style={styles.handle} numberOfLines={1}>
+                    @{profile.username}
+                  </Text>
+                ) : null}
                 <ProfileStats
                   inline
                   fragranceCount={fragrances.length}
@@ -386,6 +393,7 @@ function createStyles(colors: ThemeColors) {
       letterSpacing: -0.5,
       color: colors.text,
     },
+    handle: { fontSize: 14, color: colors.secondaryText, marginTop: -6 },
     bio: {
       fontSize: 14,
       color: colors.text,

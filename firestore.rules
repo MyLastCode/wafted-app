@@ -66,6 +66,17 @@ service cloud.firestore {
       return exists(spritzPath(postId, uid)) && !existsAfter(spritzPath(postId, uid));
     }
 
+    function usernamePath(name) {
+      return /databases/$(database)/documents/usernames/$(name);
+    }
+
+    // A profile's username only changes together with reserving that
+    // handle for this user (usernames/{handle} in the same batch).
+    function usernameClaimed() {
+      return request.resource.data.username is string
+        && getAfter(usernamePath(request.resource.data.username)).data.uid == request.auth.uid;
+    }
+
     // ---------- users ----------
 
     match /users/{uid} {
@@ -74,12 +85,15 @@ service cloud.firestore {
       // Your own profile. New profiles start with no followers.
       allow create: if isUser(uid)
         && countAfter('followerCount') == 0
-        && countAfter('followingCount') <= 1;
+        && countAfter('followingCount') <= 1
+        && (!('username' in request.resource.data) || usernameClaimed());
 
       // You can edit your own profile, but not your follower count, and your
       // following count only moves by one at a time (when you follow/unfollow).
       // Signature 4 is at most four of your fragrance ids.
       allow update: if isUser(uid)
+        && (request.resource.data.get('username', null) == resource.data.get('username', null)
+          || usernameClaimed())
         && (!('signature4' in request.resource.data)
           || (request.resource.data.signature4 is list
             && request.resource.data.signature4.size() <= 4))
@@ -107,6 +121,30 @@ service cloud.firestore {
       match /blocks/{blockedId} {
         allow read, write: if isUser(uid);
       }
+    }
+
+    // ---------- usernames ----------
+    // Doc ID is the lowercase handle; it holds { uid }. A create on an
+    // existing doc counts as an update, which isn't allowed, so a handle can
+    // only ever be reserved once. That's what makes usernames unique.
+
+    match /usernames/{name} {
+      allow read: if signedIn();
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid
+        && name.matches('^[a-z0-9_]{3,20}$')
+        && getAfter(/databases/$(database)/documents/users/$(request.auth.uid))
+          .data.get('username', null) == name;
+
+      // Released when you switch handles or delete your account, never while
+      // your profile still shows it.
+      allow delete: if signedIn()
+        && resource.data.uid == request.auth.uid
+        && (!existsAfter(/databases/$(database)/documents/users/$(request.auth.uid))
+          || getAfter(/databases/$(database)/documents/users/$(request.auth.uid))
+            .data.get('username', null) != name);
     }
 
     // ---------- follows ----------

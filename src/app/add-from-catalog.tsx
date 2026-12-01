@@ -20,6 +20,7 @@ import Chip from "../components/ui/Chip";
 import { radii } from "../constants/theme";
 import { useTheme } from "../context/ThemeContext";
 import { auraFamilies } from "../lib/accordProfile";
+import { isOnboarding } from "../lib/onboarding";
 import { uploadImage } from "../lib/cloudinary";
 import { getCachedCollection } from "../services/collectionCache";
 
@@ -106,8 +107,13 @@ export default function AddFromCatalogScreen() {
         userId: user.uid,
         catalogFragranceId: id,
       });
-      router.dismissAll();
-      router.replace("/");
+      if (isOnboarding()) {
+        // Back to the welcome checklist, which ticks off its last step.
+        router.dismissTo("/onboarding");
+      } else {
+        router.dismissAll();
+        router.replace("/");
+      }
       // Bottle flies to the Collection tab, +1, mist, toast.
       celebrate({
         families: auraFamilies({

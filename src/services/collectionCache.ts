@@ -20,6 +20,8 @@ export type Fragrance = {
 
 export type Profile = {
   displayName: string;
+  // Unique @handle (see lib/username.ts); older accounts may not have one yet.
+  username: string | null;
   bio: string;
   photoURL: string | null;
   followerCount: number;
@@ -66,6 +68,7 @@ export async function fetchCollection(): Promise<CollectionData | null> {
     })) as Fragrance[],
     profile: {
       displayName: data.displayName || "",
+      username: typeof data.username === "string" ? data.username : null,
       bio: data.bio || "",
       photoURL: data.photoURL || null,
       // `??` (nullish coalescing) only falls back when the field is missing,

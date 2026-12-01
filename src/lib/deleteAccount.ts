@@ -172,10 +172,15 @@ export async function deleteAccount(password?: string) {
   );
   await commitInChunks(stories.docs, (batch, d) => batch.delete(d.ref), 400);
 
-  // 7. Their block list, then their profile.
+  // 7. Their block list, then their profile, then their @username (the
+  //    rules only release a handle once the profile no longer shows it).
   const blocks = await getDocs(collection(db, "users", uid, "blocks"));
   await commitInChunks(blocks.docs, (batch, d) => batch.delete(d.ref), 400);
+  const username = (await getDoc(doc(db, "users", uid))).data()?.username;
   await deleteDoc(doc(db, "users", uid));
+  if (typeof username === "string" && username) {
+    await deleteDoc(doc(db, "usernames", username)).catch(() => {});
+  }
 
   // 8. Finally the login itself. This signs them out, and the root layout
   //    sends them back to the login screen.
