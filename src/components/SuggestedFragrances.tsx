@@ -101,7 +101,7 @@ export function SuggestedFragrances({
                   type="grid"
                   fragrance={f}
                   size={tile}
-                  subtitle={f.reason ? `You like ${f.reason}` : f.brand}
+                  subtitle={f.reason ? `You like ${f.reason}` : null}
                   onPress={() =>
                     router.push({ pathname: "/add-from-catalog", params: { id: f.id } })
                   }

@@ -498,7 +498,7 @@ export default function DiscoverScreen() {
                     type="grid"
                     fragrance={f}
                     size={FRAGRANCE_TILE}
-                    subtitle={f.reason ? `You like ${f.reason}` : f.brand}
+                    subtitle={f.reason ? `You like ${f.reason}` : null}
                     onPress={() => router.push(`/fragrance/${f.id}`)}
                   />
                 ))}

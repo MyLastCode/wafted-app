@@ -121,9 +121,10 @@ function Tile({
 }
 
 // A standing bottle on the Shelf view, in a soft glow of its accord
-// colours. No name under it (the Shelf is the show-off view; the name is
-// still read out by screen readers). Pressing shows the "lifted" card;
-// releasing lifts it a little before opening the detail screen.
+// colours, with a small name + house caption under the glass (most bottles
+// have no photo, so the caption is how you tell them apart). Pressing shows
+// the "lifted" card; releasing lifts it a little before opening the detail
+// screen.
 function ShelfBottle({
   fragrance,
   width,
@@ -161,60 +162,72 @@ function ShelfBottle({
   };
 
   return (
-    <Pressable
-      onPress={handlePress}
-      style={{ width, height: bottleH, alignItems: "center", justifyContent: "flex-end" }}
-      accessibilityRole="button"
-      accessibilityLabel={`${fragrance.name}${fragrance.brand ? `, ${fragrance.brand}` : ""}`}
-    >
-      {({ pressed }) => (
-        <>
-          <View style={styles.glow}>
-            <Glow colors={glowColors} width={width} />
-          </View>
-          {pressed ? (
-            <View
+    <View style={{ width }}>
+      <Pressable
+        onPress={handlePress}
+        style={{ width, height: bottleH, alignItems: "center", justifyContent: "flex-end" }}
+        accessibilityRole="button"
+        accessibilityLabel={`${fragrance.name}${fragrance.brand ? `, ${fragrance.brand}` : ""}`}
+      >
+        {({ pressed }) => (
+          <>
+            <View style={styles.glow}>
+              <Glow colors={glowColors} width={width} />
+            </View>
+            {pressed ? (
+              <View
+                style={[
+                  styles.lifted,
+                  {
+                    width: width * 0.66,
+                    height: bottleH * 0.82,
+                    backgroundColor: colors.placeholder,
+                    borderColor: colors.text,
+                  },
+                ]}
+              />
+            ) : null}
+            <Animated.View
               style={[
-                styles.lifted,
-                {
-                  width: width * 0.66,
-                  height: bottleH * 0.82,
-                  backgroundColor: colors.placeholder,
-                  borderColor: colors.text,
-                },
+                styles.center,
+                liftStyle,
+                pressed && { transform: [{ scale: 0.72 }], marginBottom: bottleH * 0.06 },
               ]}
-            />
-          ) : null}
-          <Animated.View
-            style={[
-              styles.center,
-              liftStyle,
-              pressed && { transform: [{ scale: 0.72 }], marginBottom: bottleH * 0.06 },
-            ]}
-          >
-            {fragrance.photoURL ? (
-              <RemoteImage
-                uri={fragrance.photoURL}
-                style={{
-                  width: width * 0.72,
-                  height: bottleH * 0.86,
-                  borderRadius: radii.md,
-                  borderCurve: "continuous",
-                }}
-              />
-            ) : art ? (
-              <ExpoImage
-                source={art}
-                style={{ width: width * 0.86, height: bottleH * 0.9 }}
-                contentFit="contain"
-              />
-            ) : (
-              <BottleSilhouette liquidFamily={families[0]} scale={(bottleH * 0.86) / 64} />
-            )}
-          </Animated.View>
-        </>
-      )}
-    </Pressable>
+            >
+              {fragrance.photoURL ? (
+                <RemoteImage
+                  uri={fragrance.photoURL}
+                  style={{
+                    width: width * 0.72,
+                    height: bottleH * 0.86,
+                    borderRadius: radii.md,
+                    borderCurve: "continuous",
+                  }}
+                />
+              ) : art ? (
+                <ExpoImage
+                  source={art}
+                  style={{ width: width * 0.86, height: bottleH * 0.9 }}
+                  contentFit="contain"
+                />
+              ) : (
+                <BottleSilhouette liquidFamily={families[0]} scale={(bottleH * 0.86) / 64} />
+              )}
+            </Animated.View>
+          </>
+        )}
+      </Pressable>
+      <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+        <Text style={[styles.shelfName, { color: colors.text }]} numberOfLines={1}>
+          {fragrance.name}
+        </Text>
+        {fragrance.brand ? (
+          <Text style={[styles.shelfBrand, { color: colors.secondaryText }]} numberOfLines={1}>
+            {fragrance.brand}
+          </Text>
+        ) : null}
+      </View>
+    </View>
   );
 }
 
@@ -254,11 +267,20 @@ function BottleCardBase(props: Props) {
   if (props.type === "signature-slot") {
     return (
       <PressableScale onPress={props.onPress} scaleTo={0.96} style={{ width: SLOT_W }}>
-        <View accessible accessibilityRole="button" accessibilityLabel={f.name}>
+        <View
+          accessible
+          accessibilityRole="button"
+          accessibilityLabel={`${f.name}${f.brand ? `, ${f.brand}` : ""}`}
+        >
           <Tile fragrance={f} width={SLOT_W} height={SLOT_H} radius={radii.lg} />
-          <Text style={[styles.slotName, { color: colors.secondaryText }]} numberOfLines={1}>
+          <Text style={[styles.slotName, { color: colors.text }]} numberOfLines={1}>
             {f.name}
           </Text>
+          {f.brand ? (
+            <Text style={[styles.slotBrand, { color: colors.secondaryText }]} numberOfLines={1}>
+              {f.brand}
+            </Text>
+          ) : null}
         </View>
       </PressableScale>
     );
@@ -275,19 +297,16 @@ function BottleCardBase(props: Props) {
         }`}
       >
         <Tile fragrance={f} width={props.size} height={props.size} radius={radii.xl} />
-        <Text
-          style={[
-            styles.gridName,
-            props.subtitle
-              ? { color: colors.text, fontWeight: "600" }
-              : { color: colors.secondaryText },
-          ]}
-          numberOfLines={1}
-        >
+        <Text style={[styles.gridName, { color: colors.text }]} numberOfLines={1}>
           {f.name}
         </Text>
+        {f.brand ? (
+          <Text style={[styles.gridBrand, { color: colors.secondaryText }]} numberOfLines={1}>
+            {f.brand}
+          </Text>
+        ) : null}
         {props.subtitle ? (
-          <Text style={[styles.gridSubtitle, { color: colors.secondaryText }]} numberOfLines={1}>
+          <Text style={[styles.gridSubtitle, { color: colors.accentText }]} numberOfLines={1}>
             {props.subtitle}
           </Text>
         ) : null}
@@ -302,9 +321,14 @@ export const SIGNATURE_SLOT = { width: SLOT_W, height: SLOT_H };
 
 const styles = StyleSheet.create({
   center: { alignItems: "center", justifyContent: "center" },
-  gridName: { fontSize: 13, marginTop: 6, textAlign: "center" },
-  gridSubtitle: { fontSize: 11, marginTop: 2, textAlign: "center" },
-  slotName: { fontSize: 12, marginTop: 6, textAlign: "center" },
+  gridName: { fontSize: 13, fontWeight: "600", marginTop: 6, textAlign: "center" },
+  gridBrand: { fontSize: 12, marginTop: 1, textAlign: "center" },
+  gridSubtitle: { fontSize: 11, fontWeight: "600", marginTop: 2, textAlign: "center" },
+  slotName: { fontSize: 12, fontWeight: "600", marginTop: 6, textAlign: "center" },
+  slotBrand: { fontSize: 11, textAlign: "center" },
+  // Under the glass shelf (which sits at the bottle's base).
+  shelfName: { fontSize: 11, fontWeight: "600", marginTop: 14, textAlign: "center" },
+  shelfBrand: { fontSize: 10, textAlign: "center" },
   glow: { position: "absolute", bottom: -10, left: 0 },
   lifted: {
     position: "absolute",

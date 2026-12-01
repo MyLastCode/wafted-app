@@ -584,7 +584,7 @@ function createStyles(colors: ThemeColors) {
     gridItem: { width: GRID_ITEM_SIZE },
     // Compact and left-aligned, like the Figma control.
     viewToggle: { width: 200, marginBottom: 14 },
-    shelfRow: { marginTop: 8, marginBottom: 30 },
+    shelfRow: { marginTop: 8, marginBottom: 22 },
     shelfBottles: { flexDirection: "row", gap: SHELF_GAP },
     glassShelf: {
       position: "absolute",
