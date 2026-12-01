@@ -1,0 +1,10 @@
+# Reference photos belong to their owners: used locally to draw from, never committed.
+.cache/
+references/
+# Drawings awaiting review, and the run log.
+out/
+# Catalog exports.
+catalog.json
+catalog.csv
+# Local virtualenv.
+.venv/
