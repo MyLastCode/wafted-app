@@ -41,6 +41,7 @@ import { useTheme } from "../../context/ThemeContext";
 import { deletePostWithComments } from "../../lib/deleteAccount";
 import { milestoneToCelebrate } from "../../lib/milestones";
 import { setPreference, usePreferences } from "../../lib/preferences";
+import { loadIncomingRequests } from "../../lib/privacy";
 import {
   fetchCollection,
   Fragrance,
@@ -176,10 +177,16 @@ export default function CollectionScreen() {
     }
   }, []);
 
+  // People waiting to follow you (private accounts only get these).
+  const [requestCount, setRequestCount] = useState(0);
+
   useFocusEffect(
     useCallback(() => {
       loadData();
       loadMyPosts();
+      loadIncomingRequests()
+        .then((r) => setRequestCount(r.length))
+        .catch(() => {});
     }, [loadData, loadMyPosts]),
   );
 
@@ -325,6 +332,22 @@ export default function CollectionScreen() {
                 <Ionicons name="qr-code-outline" size={20} color={colors.text} />
               </Pressable>
             </View>
+
+            {requestCount > 0 ? (
+              <Animated.View entering={FadeIn.duration(250)}>
+                <Pressable
+                  style={({ pressed }) => [styles.requestsPill, pressed && { opacity: 0.8 }]}
+                  onPress={() => router.push("/follow-requests")}
+                  accessibilityRole="button"
+                >
+                  <View style={styles.requestsDot} />
+                  <Text style={styles.requestsText}>
+                    {requestCount} follow {requestCount === 1 ? "request" : "requests"}
+                  </Text>
+                  <Ionicons name="chevron-forward" size={16} color={colors.accentText} />
+                </Pressable>
+              </Animated.View>
+            ) : null}
 
             {/* The Shelf is the show-off view: just the bottles. */}
             {view === "grid" ? (
@@ -584,6 +607,19 @@ function createStyles(colors: ThemeColors) {
     gridItem: { width: GRID_ITEM_SIZE },
     // Compact and left-aligned, like the Figma control.
     viewToggle: { width: 200, marginBottom: 14 },
+    requestsPill: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      alignSelf: "flex-start",
+      minHeight: 36,
+      paddingHorizontal: 14,
+      marginBottom: 16,
+      borderRadius: 18,
+      backgroundColor: colors.accentBackground,
+    },
+    requestsDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.accent },
+    requestsText: { fontSize: 14, fontWeight: "600", color: colors.accentText },
     shelfRow: { marginTop: 8, marginBottom: 22 },
     shelfBottles: { flexDirection: "row", gap: SHELF_GAP },
     glassShelf: {

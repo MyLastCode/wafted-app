@@ -9,12 +9,14 @@ import {
   limit,
   orderBy,
   query,
+  QueryConstraint,
   serverTimestamp,
   Timestamp,
   where,
 } from "firebase/firestore";
 import { auth, db } from "../../firebaseConfig";
 import { loadBlockedIds } from "./moderation";
+import { loadFollowingIds } from "./privacy";
 
 // "Wearing today" stories: a collector shares the fragrance they're wearing,
 // and it shows at the top of the Feed for 24 hours, like an Instagram story.
@@ -56,21 +58,46 @@ export async function fetchStoryGroups(): Promise<StoryGroup[]> {
   if (!myUid) return [];
 
   const since = new Date(Date.now() - STORY_LIFETIME_MS);
-  const [snap, blocked] = await Promise.all([
+  // Public stories from everyone, plus yours and those of people you follow
+  // (private accounts included once they've approved you). The rules refuse
+  // any query that could return a story you can't see, hence the split.
+  const following = await loadFollowingIds().catch(() => []);
+  const authors = [myUid, ...following];
+  const chunks: string[][] = [];
+  for (let i = 0; i < authors.length; i += 30) chunks.push(authors.slice(i, i + 30));
+  const recent = (...constraints: QueryConstraint[]) =>
     getDocs(
       query(
         collection(db, "stories"),
+        ...constraints,
         where("createdAt", ">=", since),
         orderBy("createdAt", "desc"),
         limit(200),
       ),
-    ),
+    );
+  const [publicSnap, blocked, ...chunkSnaps] = await Promise.all([
+    recent(where("private", "==", false)),
     loadBlockedIds(),
+    ...chunks.map((ids) =>
+      recent(where("userId", "in", ids)).catch((error) => {
+        console.error("Error loading followed stories:", error);
+        return null;
+      }),
+    ),
   ]);
+  const seen = new Set<string>();
+  const docs = [publicSnap, ...chunkSnaps]
+    .flatMap((s) => s?.docs ?? [])
+    .filter((d) => (seen.has(d.id) ? false : (seen.add(d.id), true)))
+    .sort(
+      (a, b) =>
+        (b.data().createdAt?.toMillis?.() ?? Date.now()) -
+        (a.data().createdAt?.toMillis?.() ?? Date.now()),
+    );
 
   // A Map keeps insertion order, so groups come out newest-activity first.
   const byUser = new Map<string, StoryGroup>();
-  for (const d of snap.docs) {
+  for (const d of docs) {
     const data = d.data();
     if (blocked.has(data.userId)) continue;
     const story: Story = {
@@ -128,6 +155,8 @@ export async function shareStory(fragrance: {
     photoURL: fragrance.photoURL || null,
     note: fragrance.note.trim().slice(0, STORY_NOTE_MAX),
     createdAt: serverTimestamp(),
+    // Private accounts' stories are only for approved followers.
+    private: profile.private === true,
     // Lets you turn on automatic cleanup with a Firestore TTL policy.
     expiresAt: Timestamp.fromMillis(Date.now() + STORY_LIFETIME_MS),
   });

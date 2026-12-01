@@ -73,6 +73,8 @@ export default function PostDetailScreen() {
   const [loading, setLoading] = useState(true);
   const [commentText, setCommentText] = useState("");
   const [sending, setSending] = useState(false);
+  // A private account's post, opened by someone who doesn't follow them.
+  const [unavailable, setUnavailable] = useState(false);
   const listRef = useRef<FlatList>(null);
   const router = useRouter();
   const showUndo = useUndoToast();
@@ -110,7 +112,11 @@ export default function PostDetailScreen() {
           ).filter((c) => !blocked.has(c.userId)),
         );
       })
-      .catch((error) => console.error("Error loading post:", error))
+      .catch((error) => {
+        if (cancelled) return;
+        if (error?.code === "permission-denied") setUnavailable(true);
+        else console.error("Error loading post:", error);
+      })
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
@@ -239,6 +245,18 @@ export default function PostDetailScreen() {
     return (
       <View style={styles.centered}>
         <ActivityIndicator size="large" color={colors.accent} />
+      </View>
+    );
+  }
+
+  if (unavailable) {
+    return (
+      <View style={styles.centered}>
+        <Ionicons name="lock-closed" size={28} color={colors.secondaryText} />
+        <Text style={styles.unavailableTitle}>This post is private</Text>
+        <Text style={styles.unavailableText}>
+          Only people this collector has approved can see it.
+        </Text>
       </View>
     );
   }
@@ -398,6 +416,14 @@ function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
     flex: { flex: 1, backgroundColor: colors.background },
     container: { flex: 1 },
+    unavailableTitle: { fontSize: 17, fontWeight: "700", color: colors.text, marginTop: 12 },
+    unavailableText: {
+      fontSize: 14,
+      color: colors.secondaryText,
+      textAlign: "center",
+      marginTop: 6,
+      paddingHorizontal: 32,
+    },
     centered: {
       flex: 1,
       alignItems: "center",

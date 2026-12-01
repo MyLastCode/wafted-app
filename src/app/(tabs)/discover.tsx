@@ -230,6 +230,8 @@ export default function DiscoverScreen() {
                   query(
                     collection(db, "fragrances"),
                     where("userId", "in", chunk),
+                    // Private collections stay out of Discover.
+                    where("private", "==", false),
                   ),
                 ),
               ),
@@ -237,7 +239,11 @@ export default function DiscoverScreen() {
             Promise.all(
               idChunks.map((chunk) =>
                 getDocs(
-                  query(collection(db, "posts"), where("userId", "in", chunk)),
+                  query(
+                    collection(db, "posts"),
+                    where("userId", "in", chunk),
+                    where("private", "==", false),
+                  ),
                 ),
               ),
             ),

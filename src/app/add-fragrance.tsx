@@ -26,6 +26,7 @@ import { useTheme } from "../context/ThemeContext";
 import { useAddReward } from "../components/liveliness/AddReward";
 import { auraFamilies } from "../lib/accordProfile";
 import { haptics } from "../lib/haptics";
+import { getMyPrivacy } from "../lib/privacy";
 import { uploadImage } from "../lib/cloudinary";
 import { getCachedCollection } from "../services/collectionCache";
 
@@ -87,6 +88,7 @@ export default function AddFragranceScreen() {
         photoURL: photoURL || null,
         createdAt: new Date(),
         userId: user.uid,
+        private: await getMyPrivacy(),
       });
       router.back();
       celebrate({

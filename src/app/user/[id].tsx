@@ -35,6 +35,7 @@ import { useContentMenu } from "../../hooks/useContentMenu";
 import { useFollow } from "../../hooks/useFollow";
 import { haptics } from "../../lib/haptics";
 import { loadBlockedIds, unblockUser } from "../../lib/moderation";
+import { loadFollowState } from "../../lib/privacy";
 
 type Fragrance = {
   id: string;
@@ -48,6 +49,7 @@ type Fragrance = {
 type Profile = {
   displayName: string;
   username: string | null;
+  private: boolean;
   bio: string;
   photoURL: string | null;
   followerCount: number;
@@ -78,11 +80,14 @@ export default function UserProfileScreen() {
   const { colors } = useTheme();
   const styles = createStyles(colors);
   const {
+    state: followState,
     isFollowing,
     loading: followLoading,
     toggleFollow,
     isSaving: followSaving,
-  } = useFollow(id ?? null);
+  } = useFollow(id ?? null, profile?.private ?? false);
+  // A private account you don't follow: their header shows, nothing else.
+  const locked = !isSelf && !!profile?.private && !isFollowing && !isBlocked;
 
   const [bounce] = useState(() => new Animated.Value(1));
 
@@ -90,18 +95,25 @@ export default function UserProfileScreen() {
     setProfile((p) => (p ? { ...p, followerCount: Math.max(0, p.followerCount + by) } : p));
 
   // The button and the follower count change right away; both roll back if
-  // the write fails.
+  // the write fails. Requests to private accounts don't move the count.
   const handleTogglePress = () => {
     if (followSaving()) return;
     haptics.medium();
-    const delta = isFollowing ? -1 : 1;
-    const wasFollowing = isFollowing;
+    const before = followState;
+    const delta =
+      before === "following" ? -1 : before === "none" && !profile?.private ? 1 : 0;
     bumpFollowers(delta);
     toggleFollow().then((result) => {
       if (result === "failed") {
         bumpFollowers(-delta);
         Alert.alert(
-          wasFollowing ? "Couldn't unfollow" : "Couldn't follow",
+          before === "following"
+            ? "Couldn't unfollow"
+            : before === "requested"
+              ? "Couldn't cancel the request"
+              : profile?.private
+                ? "Couldn't send the request"
+                : "Couldn't follow",
           "Check your connection and try again.",
         );
       }
@@ -121,29 +133,45 @@ export default function UserProfileScreen() {
     ]).start();
   };
 
+  // (A private account's collection appears once your request is approved
+  // and you open their profile again.)
   useEffect(() => {
     const loadData = async () => {
       if (!id) return;
       setLoading(true);
-      const [fragranceSnap, profileSnap, blocked] = await Promise.all([
-        getDocs(query(collection(db, "fragrances"), where("userId", "==", id))),
+      const self = id === auth.currentUser?.uid;
+      const [profileSnap, blocked, follow] = await Promise.all([
         getDoc(doc(db, "users", id)),
         loadBlockedIds(),
+        self ? Promise.resolve("none" as const) : loadFollowState(id).catch(() => "none" as const),
       ]);
       setIsBlocked(blocked.has(id));
+      const data = profileSnap.exists() ? profileSnap.data() : null;
+      const isPrivate = data?.private === true;
 
-      setFragrances(
-        fragranceSnap.docs.map((d) => ({
-          id: d.id,
-          ...d.data(),
-        })) as Fragrance[],
-      );
+      // What the rules let us list: everything for you and their followers;
+      // only public bottles for anyone else; nothing on a private account
+      // you don't follow.
+      const insider = self || follow === "following";
+      let bottles: Fragrance[] = [];
+      if (insider || !isPrivate) {
+        const constraints = insider
+          ? [where("userId", "==", id)]
+          : [where("userId", "==", id), where("private", "==", false)];
+        try {
+          const snap = await getDocs(query(collection(db, "fragrances"), ...constraints));
+          bottles = snap.docs.map((d) => ({ id: d.id, ...d.data() })) as Fragrance[];
+        } catch (error) {
+          console.error("Error loading collection:", error);
+        }
+      }
+      setFragrances(bottles);
 
-      if (profileSnap.exists()) {
-        const data = profileSnap.data();
+      if (data) {
         setProfile({
           displayName: data.displayName || "Unnamed Collector",
           username: typeof data.username === "string" ? data.username : null,
+          private: isPrivate,
           bio: data.bio || "",
           photoURL: data.photoURL || null,
           followerCount: data.followerCount || 0,
@@ -250,7 +278,7 @@ export default function UserProfileScreen() {
                 ) : null}
                 <ProfileStats
                   inline
-                  fragranceCount={fragrances.length}
+                  fragranceCount={locked ? null : fragrances.length}
                   followerCount={profile?.followerCount ?? 0}
                   followingCount={profile?.followingCount ?? 0}
                   colors={colors}
@@ -298,20 +326,30 @@ export default function UserProfileScreen() {
                 <AnimatedPressable
                   style={[
                     styles.followButton,
-                    isFollowing && styles.followButtonActive,
+                    followState !== "none" && styles.followButtonActive,
                     { transform: [{ scale: bounce }] },
                   ]}
                   onPress={handleTogglePress}
                   disabled={followLoading}
                   scaleTo={0.95}
+                  accessibilityRole="button"
+                  accessibilityHint={
+                    followState === "requested" ? "Cancels your follow request" : undefined
+                  }
                 >
                   <Text
                     style={[
                       styles.followButtonText,
-                      isFollowing && styles.followButtonTextActive,
+                      followState !== "none" && styles.followButtonTextActive,
                     ]}
                   >
-                    {isFollowing ? "Following" : "Follow"}
+                    {followState === "following"
+                      ? "Following"
+                      : followState === "requested"
+                        ? "Requested"
+                        : profile?.private
+                          ? "Request to Follow"
+                          : "Follow"}
                   </Text>
                 </AnimatedPressable>
                 <Pressable
@@ -333,7 +371,21 @@ export default function UserProfileScreen() {
               </View>
             )}
 
-            {!isBlocked ? (
+            {locked ? (
+              <View style={styles.lockedBox}>
+                <View style={styles.lockedIcon}>
+                  <Ionicons name="lock-closed" size={22} color={colors.text} />
+                </View>
+                <Text style={styles.lockedTitle}>This account is private</Text>
+                <Text style={styles.lockedText}>
+                  {followState === "requested"
+                    ? `Request sent. Once ${profile?.displayName || "they"} accepts, you'll see their collection, posts and stories.`
+                    : "Follow to see their collection, posts and stories."}
+                </Text>
+              </View>
+            ) : null}
+
+            {!isBlocked && !locked ? (
               <Signature4
                 title={`${profile?.displayName || "Their"}'s Signature 4`}
                 ids={profile?.signature4 ?? []}
@@ -342,13 +394,13 @@ export default function UserProfileScreen() {
               />
             ) : null}
 
-            <View style={styles.gridDivider} />
+            {!locked ? <View style={styles.gridDivider} /> : null}
           </View>
         }
         ListEmptyComponent={
           <View style={styles.emptyState}>
             <Text style={styles.emptyText}>
-              {isBlocked ? "" : "No fragrances in this collection yet."}
+              {isBlocked || locked ? "" : "No fragrances in this collection yet."}
             </Text>
           </View>
         }
@@ -424,6 +476,30 @@ function createStyles(colors: ThemeColors) {
       justifyContent: "center",
     },
     blockedBox: { gap: 12, marginBottom: 20 },
+    lockedBox: {
+      alignItems: "center",
+      gap: 8,
+      paddingVertical: 28,
+      paddingHorizontal: 24,
+      marginTop: 4,
+      marginBottom: 8,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: colors.border,
+      backgroundColor: colors.card,
+    },
+    lockedIcon: {
+      width: 48,
+      height: 48,
+      borderRadius: 24,
+      borderWidth: 1.5,
+      borderColor: colors.text,
+      alignItems: "center",
+      justifyContent: "center",
+      marginBottom: 4,
+    },
+    lockedTitle: { fontSize: 16, fontWeight: "700", color: colors.text },
+    lockedText: { fontSize: 14, lineHeight: 20, color: colors.secondaryText, textAlign: "center" },
     blockedText: {
       fontSize: 14,
       color: colors.secondaryText,

@@ -77,6 +77,62 @@ service cloud.firestore {
         && getAfter(usernamePath(request.resource.data.username)).data.uid == request.auth.uid;
     }
 
+    // ---------- privacy ----------
+    // A private account's collection, posts and stories carry private: true
+    // (copied from users/{uid}.private when written, and updated when the
+    // owner switches). Only the owner and approved followers can read them.
+    //
+    // Reads are split in two:
+    //  - get (one known doc): docs without the field count as public, so old
+    //    posts still open from links.
+    //  - list (queries): strict. Rules don't filter results, they refuse any
+    //    query that could return something you can't read, so queries across
+    //    many owners must filter on `private == false`. Never use
+    //    .get('private', false) here: with a default, the query check can't
+    //    tell what's being returned and lets private docs through (proven in
+    //    the emulator). Old docs join shared lists once their owner's app
+    //    adds the field (lib/privacy.ts).
+
+    function userPath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    function requestPath(requesterId, targetId) {
+      return /databases/$(database)/documents/followRequests/$(requesterId + '_' + targetId);
+    }
+
+    function isPrivateAccount(uid) {
+      return get(userPath(uid)).data.get('private', false) == true;
+    }
+
+    // You, or someone who follows `ownerId`.
+    function insider(ownerId) {
+      return request.auth.uid == ownerId || exists(followPath(request.auth.uid, ownerId));
+    }
+
+    // Opening one content doc (post, story, personal fragrance).
+    function canGetContent() {
+      return resource.data.get('private', false) == false || insider(resource.data.userId);
+    }
+
+    // Listing content docs. Owner first, so you always see all of your own.
+    function canListContent() {
+      return request.auth.uid == resource.data.userId
+        || resource.data.private == false
+        || exists(followPath(request.auth.uid, resource.data.userId));
+    }
+
+    // New or edited content must carry its owner's current privacy setting.
+    function privacyMatchesOwner() {
+      return request.resource.data.get('private', false)
+        == get(userPath(request.auth.uid)).data.get('private', false);
+    }
+
+    function postVisible(postId) {
+      let post = get(/databases/$(database)/documents/posts/$(postId)).data;
+      return post.get('private', false) == false || insider(post.userId);
+    }
+
     // ---------- users ----------
 
     match /users/{uid} {
@@ -97,7 +153,12 @@ service cloud.firestore {
         && (!('signature4' in request.resource.data)
           || (request.resource.data.signature4 is list
             && request.resource.data.signature4.size() <= 4))
-        && countAfter('followerCount') == countBefore('followerCount')
+        && (countAfter('followerCount') == countBefore('followerCount')
+          // Approving a follow request: +1 follower, naming who in the same
+          // write, with their follow doc created in the same batch.
+          || (changedBy('followerCount', 1)
+            && request.resource.data.approvedFollower is string
+            && followCreated(request.resource.data.approvedFollower, uid)))
         && (changedBy('followingCount', 0)
           || changedBy('followingCount', 1)
           || changedBy('followingCount', -1));
@@ -113,6 +174,10 @@ service cloud.firestore {
         || (onlyChanged(['followingCount'])
           && changedBy('followingCount', -1)
           && followDeleted(uid, request.auth.uid))
+        // When you approve their follow request, they gain one "following".
+        || (onlyChanged(['followingCount'])
+          && changedBy('followingCount', 1)
+          && followCreated(uid, request.auth.uid))
       );
 
       allow delete: if isUser(uid);
@@ -153,16 +218,49 @@ service cloud.firestore {
     match /follows/{followId} {
       allow read: if signedIn();
 
+      // Following a public account directly, or a private account approving
+      // your request (which is removed in the same batch).
       allow create: if signedIn()
-        && request.resource.data.followerId == request.auth.uid
+        && request.resource.data.followerId is string
         && request.resource.data.followingId is string
-        && request.resource.data.followingId != request.auth.uid
-        && followId == request.auth.uid + '_' + request.resource.data.followingId;
+        && request.resource.data.followerId != request.resource.data.followingId
+        && followId == request.resource.data.followerId + '_' + request.resource.data.followingId
+        && (
+          (request.resource.data.followerId == request.auth.uid
+            && !isPrivateAccount(request.resource.data.followingId))
+          || (request.resource.data.followingId == request.auth.uid
+            && exists(requestPath(request.resource.data.followerId, request.auth.uid))
+            && !existsAfter(requestPath(request.resource.data.followerId, request.auth.uid)))
+        );
 
       // Either side can end a follow (unfollowing, or deleting your account).
       allow delete: if signedIn()
         && (resource.data.followerId == request.auth.uid
           || resource.data.followingId == request.auth.uid);
+    }
+
+    // ---------- follow requests ----------
+    // Doc ID is "<requesterId>_<targetId>". Only for private accounts. The
+    // target approves (creating the follow) or declines (deleting this).
+
+    match /followRequests/{requestId} {
+      allow read: if signedIn()
+        && (resource.data.requesterId == request.auth.uid
+          || resource.data.targetId == request.auth.uid);
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['requesterId', 'targetId', 'createdAt'])
+        && request.resource.data.requesterId == request.auth.uid
+        && request.resource.data.targetId is string
+        && request.resource.data.targetId != request.auth.uid
+        && requestId == request.auth.uid + '_' + request.resource.data.targetId
+        && isPrivateAccount(request.resource.data.targetId)
+        && !exists(followPath(request.auth.uid, request.resource.data.targetId));
+
+      // The requester cancels, or the target declines / approves.
+      allow delete: if signedIn()
+        && (resource.data.requesterId == request.auth.uid
+          || resource.data.targetId == request.auth.uid);
     }
 
     // ---------- fragrances ----------
@@ -171,16 +269,23 @@ service cloud.firestore {
     // the Admin SDK, which bypasses these rules.
 
     match /fragrances/{fragranceId} {
-      allow read: if signedIn();
+      // The catalog (status "approved") is for everyone; personal bottles
+      // follow their owner's privacy.
+      allow get: if signedIn()
+        && (resource.data.get('status', null) == 'approved' || canGetContent());
+      allow list: if signedIn()
+        && (resource.data.status == 'approved' || canListContent());
 
       allow create: if signedIn()
         && request.resource.data.userId == request.auth.uid
-        && !('status' in request.resource.data);
+        && !('status' in request.resource.data)
+        && privacyMatchesOwner();
 
       allow update: if signedIn()
         && resource.data.get('userId', null) == request.auth.uid
         && request.resource.data.userId == request.auth.uid
-        && !('status' in request.resource.data);
+        && !('status' in request.resource.data)
+        && privacyMatchesOwner();
 
       allow delete: if signedIn()
         && resource.data.get('userId', null) == request.auth.uid;
@@ -189,12 +294,14 @@ service cloud.firestore {
     // ---------- posts and comments ----------
 
     match /posts/{postId} {
-      allow read: if signedIn();
+      allow get: if signedIn() && canGetContent();
+      allow list: if signedIn() && canListContent();
 
       allow create: if signedIn()
         && request.resource.data.userId == request.auth.uid
         && countAfter('commentCount') == 0
-        && countAfter('spritzCount') == 0;
+        && countAfter('spritzCount') == 0
+        && privacyMatchesOwner();
 
       // The author can edit their post (but not fake its counts).
       // Anyone can move commentCount by one, which happens when they add or
@@ -204,10 +311,11 @@ service cloud.firestore {
         (resource.data.userId == request.auth.uid
           && request.resource.data.userId == request.auth.uid
           && countAfter('commentCount') == countBefore('commentCount')
-          && countAfter('spritzCount') == countBefore('spritzCount'))
-        || (onlyChanged(['commentCount'])
+          && countAfter('spritzCount') == countBefore('spritzCount')
+          && privacyMatchesOwner())
+        || (canGetContent() && onlyChanged(['commentCount'])
           && (changedBy('commentCount', 1) || changedBy('commentCount', -1)))
-        || (onlyChanged(['spritzCount']) && (
+        || (canGetContent() && onlyChanged(['spritzCount']) && (
           (changedBy('spritzCount', 1) && spritzCreated(postId, request.auth.uid))
           || (changedBy('spritzCount', -1) && spritzDeleted(postId, request.auth.uid))
         ))
@@ -218,9 +326,10 @@ service cloud.firestore {
       // Spritz reactions: one per person, keyed by their uid. Only `emoji`
       // can change afterwards (picked from the quick-react tray).
       match /spritzes/{spritzUid} {
-        allow read: if signedIn();
+        allow read: if signedIn() && postVisible(postId);
 
         allow create: if isUser(spritzUid)
+          && postVisible(postId)
           && request.resource.data.userId == request.auth.uid
           && (!('emoji' in request.resource.data)
             || (request.resource.data.emoji is string
@@ -237,9 +346,10 @@ service cloud.firestore {
       }
 
       match /comments/{commentId} {
-        allow read: if signedIn();
+        allow read: if signedIn() && postVisible(postId);
 
         allow create: if signedIn()
+          && postVisible(postId)
           && request.resource.data.userId == request.auth.uid
           && request.resource.data.text is string
           && request.resource.data.text.size() > 0
@@ -253,26 +363,34 @@ service cloud.firestore {
     }
 
     // Lets account deletion find all of a user's comments across posts.
+    // Only your own: anything wider would read past private posts.
     match /{path=**}/comments/{commentId} {
-      allow read: if signedIn();
+      allow read: if signedIn() && resource.data.userId == request.auth.uid;
     }
 
-    // ...and their spritzes.
+    // ...and your own spritzes (also used to show which posts you've spritzed).
     match /{path=**}/spritzes/{spritzUid} {
-      allow read: if signedIn();
+      allow read: if signedIn() && resource.data.userId == request.auth.uid;
     }
 
     // ---------- stories ("Wearing today") ----------
-    // Shown for 24 hours. Anyone signed in can view; only the author can
-    // post or delete their own.
+    // Shown for 24 hours. Follow the author's privacy; only the author can
+    // post, delete, or re-mark them when switching privacy.
 
     match /stories/{storyId} {
-      allow read: if signedIn();
+      allow get: if signedIn() && canGetContent();
+      allow list: if signedIn() && canListContent();
 
       allow create: if signedIn()
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.note is string
-        && request.resource.data.note.size() <= 150;
+        && request.resource.data.note.size() <= 150
+        && privacyMatchesOwner();
+
+      allow update: if signedIn()
+        && resource.data.userId == request.auth.uid
+        && onlyChanged(['private'])
+        && privacyMatchesOwner();
 
       allow delete: if signedIn() && resource.data.userId == request.auth.uid;
     }

@@ -10,7 +10,8 @@ export function ProfileStats({
   onPressFollowing,
   inline = false,
 }: {
-  fragranceCount: number;
+  // null when hidden (a private account you don't follow).
+  fragranceCount: number | null;
   followerCount: number;
   followingCount: number;
   colors: ThemeColors;
@@ -25,7 +26,7 @@ export function ProfileStats({
   return (
     <View style={[styles.row, inline && styles.inlineRow]}>
       <View style={[styles.item, !inline && styles.centered]}>
-        <Text style={styles.number}>{fragranceCount}</Text>
+        <Text style={styles.number}>{fragranceCount ?? "–"}</Text>
         <Text style={styles.label}>Fragrances</Text>
       </View>
       <Pressable

@@ -113,6 +113,9 @@ export async function recommendFragrances(
     query(
       collection(db, "fragrances"),
       where("accords", "array-contains-any", variants.slice(0, 30)),
+      // Catalog entries only: personal bottles share this collection and
+      // the rules won't run a query that could include private ones.
+      where("status", "==", "approved"),
       limit(80),
     ),
   );

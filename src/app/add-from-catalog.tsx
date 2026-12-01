@@ -21,6 +21,7 @@ import { radii } from "../constants/theme";
 import { useTheme } from "../context/ThemeContext";
 import { auraFamilies } from "../lib/accordProfile";
 import { isOnboarding } from "../lib/onboarding";
+import { getMyPrivacy } from "../lib/privacy";
 import { uploadImage } from "../lib/cloudinary";
 import { getCachedCollection } from "../services/collectionCache";
 
@@ -106,6 +107,7 @@ export default function AddFromCatalogScreen() {
         createdAt: new Date(),
         userId: user.uid,
         catalogFragranceId: id,
+        private: await getMyPrivacy(),
       });
       if (isOnboarding()) {
         // Back to the welcome checklist, which ticks off its last step.

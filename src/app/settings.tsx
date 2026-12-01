@@ -1,11 +1,21 @@
 import { Ionicons } from "@expo/vector-icons";
-import { router } from "expo-router";
-import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
+import {
+  ActivityIndicator,
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { Toggle } from "../components/liveliness/Toggle";
 import Button from "../components/ui/Button";
 import { radii } from "../constants/theme";
 import { ThemePreference, useTheme } from "../context/ThemeContext";
 import { setPreference as setAppPreference, usePreferences } from "../lib/preferences";
+import { getMyPrivacy, loadIncomingRequests, setAccountPrivacy } from "../lib/privacy";
 import { signOutEverywhere } from "../lib/socialAuth";
 
 const THEME_OPTIONS: { label: string; value: ThemePreference }[] = [
@@ -17,6 +27,57 @@ const THEME_OPTIONS: { label: string; value: ThemePreference }[] = [
 export default function SettingsScreen() {
   const { colors, preference, setPreference } = useTheme();
   const prefs = usePreferences();
+  const [isPrivate, setIsPrivate] = useState<boolean | null>(null);
+  const [requestCount, setRequestCount] = useState(0);
+  const [savingPrivacy, setSavingPrivacy] = useState(false);
+
+  // Fresh each time Settings opens (requests may have been handled).
+  useFocusEffect(
+    useCallback(() => {
+      let cancelled = false;
+      getMyPrivacy()
+        .then((v) => !cancelled && setIsPrivate(v))
+        .catch(() => {});
+      loadIncomingRequests()
+        .then((r) => !cancelled && setRequestCount(r.length))
+        .catch(() => {});
+      return () => {
+        cancelled = true;
+      };
+    }, []),
+  );
+
+  const applyPrivacy = async (value: boolean) => {
+    setSavingPrivacy(true);
+    setIsPrivate(value);
+    try {
+      await setAccountPrivacy(value);
+      if (!value) setRequestCount(0);
+    } catch (error: any) {
+      setIsPrivate(!value);
+      Alert.alert("Couldn't change privacy", error?.message ?? "Please try again.");
+    } finally {
+      setSavingPrivacy(false);
+    }
+  };
+
+  const handlePrivacyChange = (value: boolean) => {
+    if (savingPrivacy) return;
+    if (!value && requestCount > 0) {
+      Alert.alert(
+        "Make your account public?",
+        `Anyone will be able to see your collection, posts and stories. Your ${requestCount} pending ${
+          requestCount === 1 ? "request" : "requests"
+        } will be approved.`,
+        [
+          { text: "Cancel", style: "cancel" },
+          { text: "Make Public", onPress: () => applyPrivacy(false) },
+        ],
+      );
+      return;
+    }
+    applyPrivacy(value);
+  };
 
   const handleLogout = () => {
     Alert.alert("Log Out", "Are you sure you want to log out?", [
@@ -107,7 +168,49 @@ export default function SettingsScreen() {
       </View>
 
       <Text style={[styles.sectionLabel, { color: colors.text }]}>Privacy</Text>
+      <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border, marginBottom: 0 }]}>
+        <SettingRow
+          title="Private account"
+          detail={
+            isPrivate
+              ? "Only followers you approve see your collection, posts and stories."
+              : "Anyone can see your collection, posts and stories."
+          }
+          colors={colors}
+          right={
+            savingPrivacy || isPrivate === null ? (
+              <ActivityIndicator color={colors.accent} />
+            ) : (
+              <Toggle
+                value={isPrivate}
+                onValueChange={handlePrivacyChange}
+                accessibilityLabel="Private account"
+              />
+            )
+          }
+        />
+      </View>
       <View style={[styles.linkGroup, { borderColor: colors.border }]}>
+        <Pressable
+          style={({ pressed }) => [
+            styles.linkRow,
+            { backgroundColor: pressed ? colors.divider : colors.card },
+          ]}
+          onPress={() => router.push("/follow-requests")}
+          accessibilityRole="button"
+          accessibilityLabel={`Follow requests${requestCount ? `, ${requestCount} waiting` : ""}`}
+        >
+          <Text style={[styles.linkText, { color: colors.text }]}>Follow requests</Text>
+          <View style={styles.rowEnd}>
+            {requestCount > 0 ? (
+              <View style={[styles.countBadge, { backgroundColor: colors.accent }]}>
+                <Text style={[styles.countText, { color: colors.onAccent }]}>{requestCount}</Text>
+              </View>
+            ) : null}
+            <Ionicons name="chevron-forward" size={18} color={colors.tertiaryText} />
+          </View>
+        </Pressable>
+        <View style={[styles.rowDivider, { backgroundColor: colors.divider }]} />
         <Pressable
           style={({ pressed }) => [
             styles.linkRow,
@@ -195,4 +298,14 @@ const styles = StyleSheet.create({
   },
   rowDivider: { height: StyleSheet.hairlineWidth, marginLeft: 14 },
   spacer: { height: 16 },
+  rowEnd: { flexDirection: "row", alignItems: "center", gap: 8 },
+  countBadge: {
+    minWidth: 22,
+    height: 22,
+    paddingHorizontal: 6,
+    borderRadius: 11,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  countText: { fontSize: 12, fontWeight: "800", fontVariant: ["tabular-nums"] },
 });

@@ -83,9 +83,14 @@ export default function FragranceScreen() {
       });
 
     // A count query is one read, however many collectors own it. It's a
-    // nice-to-have, so a failure just hides the line.
+    // nice-to-have, so a failure just hides the line. Only public
+    // collections are counted (the rules won't count private ones).
     getCountFromServer(
-      query(collection(db, "fragrances"), where("catalogFragranceId", "==", id)),
+      query(
+        collection(db, "fragrances"),
+        where("catalogFragranceId", "==", id),
+        where("private", "==", false),
+      ),
     )
       .then((snap) => {
         if (!cancelled) setOwnerCount(snap.data().count);

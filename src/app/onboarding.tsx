@@ -27,6 +27,7 @@ import { useTheme } from "../context/ThemeContext";
 import { uploadImage } from "../lib/cloudinary";
 import { haptics } from "../lib/haptics";
 import { completeOnboarding } from "../lib/onboarding";
+import { setAccountPrivacy } from "../lib/privacy";
 import {
   claimUsername,
   isUsernameAvailable,
@@ -225,7 +226,8 @@ export default function OnboardingScreen() {
     if (!user || isPrivate === null) return;
     setSaving(true);
     try {
-      await setDoc(doc(db, "users", user.uid), { private: isPrivate }, { merge: true });
+      // Also re-marks anything they already have (existing accounts).
+      await setAccountPrivacy(isPrivate);
       markDone("privacy");
       goNext();
     } catch (error: any) {

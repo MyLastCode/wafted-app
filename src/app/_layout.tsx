@@ -18,6 +18,7 @@ import { UndoToastProvider } from "../components/UndoToast";
 import { ThemeProvider, useTheme } from "../context/ThemeContext";
 import { clearBlockedCache } from "../lib/moderation";
 import { refreshOnboarding, resetOnboarding, useOnboardingStatus } from "../lib/onboarding";
+import { backfillMyContentPrivacy, clearPrivacyCache } from "../lib/privacy";
 import { loadCatalog } from "../services/catalogCache";
 import { clearCollectionCache } from "../services/collectionCache";
 import { clearFeedCache, fetchFeed } from "../services/feedCache";
@@ -68,6 +69,9 @@ function RootLayoutNav() {
       setUser(firebaseUser);
       if (firebaseUser) {
         refreshOnboarding(firebaseUser.uid);
+        // Once per account: give older posts/stories/bottles their privacy
+        // field so they appear in shared lists again.
+        backfillMyContentPrivacy().catch((e) => console.error("Privacy backfill failed:", e));
         fetchFeed().catch(() => {});
         // Warm up the catalog so Catalog Search opens instantly.
         loadCatalog().catch(() => {});
@@ -78,6 +82,7 @@ function RootLayoutNav() {
         clearCollectionCache();
         clearBlockedCache();
         resetOnboarding();
+        clearPrivacyCache();
       }
       setInitializing(false);
     });
@@ -147,6 +152,7 @@ function RootLayoutNav() {
           name="onboarding"
           options={{ headerShown: false, gestureEnabled: false, animation: "fade" }}
         />
+        <Stack.Screen name="follow-requests" options={{ title: "Follow Requests" }} />
         <Stack.Screen
           name="forgot-password"
           options={{ title: "Reset Password" }}

@@ -149,6 +149,8 @@ export default function NewPostScreen() {
           photoURLs: photos,
           commentCount: 0,
           createdAt: new Date(),
+          // Private accounts' posts are only for approved followers.
+          private: profileData.private === true,
         });
       }
 
