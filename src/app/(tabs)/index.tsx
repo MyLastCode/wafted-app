@@ -26,6 +26,7 @@ import { SegmentedControl } from "../../components/liveliness/SegmentedControl";
 import { Signature4 } from "../../components/liveliness/Signature4";
 import MyPostRow from "../../components/MyPostRow";
 import { MilestoneCelebration } from "../../components/MilestoneCelebration";
+import { waitForAddReward } from "../../components/liveliness/AddReward";
 import { ProfileStats } from "../../components/ProfileStats";
 import {
   ShareProfileSheet,
@@ -149,7 +150,11 @@ export default function CollectionScreen() {
         setFragrances(data.fragrances);
         setProfile(data.profile);
         const reached = await milestoneToCelebrate(data.fragrances.length);
-        if (reached) setMilestone(reached);
+        if (reached) {
+          // Let the bottle land in the tab first (when this add triggered it).
+          await waitForAddReward();
+          setMilestone(reached);
+        }
       }
     } catch (error) {
       console.error("Error loading collection:", error);

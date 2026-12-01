@@ -52,6 +52,16 @@ const COLLECTION_TAB_INDEX = 2;
 const CARD_W = 96;
 const CARD_H = 124;
 
+// When the current Add sequence (flight + toast) will be over. Other
+// celebrations (the milestone card) wait for it instead of piling on top.
+let rewardBusyUntil = 0;
+const REWARD_MS = 1500;
+
+export function waitForAddReward(): Promise<void> {
+  const wait = rewardBusyUntil - Date.now();
+  return wait > 0 ? new Promise((r) => setTimeout(r, wait)) : Promise.resolve();
+}
+
 function countLabel(count: number) {
   return `${count} ${count === 1 ? "fragrance" : "fragrances"}`;
 }
@@ -63,6 +73,7 @@ export function AddRewardProvider({ children }: { children: ReactNode }) {
 
   const celebrate = useCallback(
     (r: Omit<Reward, "key">) => {
+      rewardBusyUntil = Date.now() + (reduceMotion ? 300 : REWARD_MS);
       if (reduceMotion) {
         haptics.success();
         showSuccess("Added to your shelf", countLabel(r.count));

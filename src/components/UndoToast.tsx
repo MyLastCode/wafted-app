@@ -9,6 +9,9 @@ import Animated, {
   FadeInDown,
   FadeOutDown,
   useAnimatedStyle,
+  withDelay,
+  withSequence,
+  withSpring,
   useReducedMotion,
   useSharedValue,
   withTiming,
@@ -17,6 +20,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { motion } from "../constants/motion";
 import { brand, radii } from "../constants/theme";
 import { useTheme } from "../context/ThemeContext";
+import { MistBurst } from "./liveliness/MistBurst";
 
 // "Deleted · Undo" instead of "Are you sure? This can't be undone."
 //
@@ -213,11 +217,52 @@ function SuccessToast({
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
   const { bg, fg, muted, accent } = inverted(theme);
+  const iconColor = tone === "error" ? brand.error : accent;
+
+  // Success: the toast springs up, then the check pops with a ripple and a
+  // puff of mist. Error: a short shake instead of a celebration.
+  const pop = useSharedValue(reduceMotion ? 1 : 0);
+  const ripple = useSharedValue(0);
+  const shake = useSharedValue(0);
+  const [burst, setBurst] = useState(false);
+
+  useEffect(() => {
+    if (reduceMotion) return;
+    pop.set(withDelay(140, withSpring(1, motion.spring.bouncy)));
+    if (tone === "success") {
+      ripple.set(withDelay(200, withTiming(1, { duration: 560, easing: Easing.out(Easing.quad) })));
+      const t = setTimeout(() => setBurst(true), 200);
+      return () => clearTimeout(t);
+    }
+    shake.set(
+      withDelay(
+        120,
+        withSequence(
+          withTiming(-6, { duration: 50 }),
+          withTiming(6, { duration: 70 }),
+          withTiming(-4, { duration: 60 }),
+          withTiming(0, { duration: 60 }),
+        ),
+      ),
+    );
+  }, [reduceMotion, tone, pop, ripple, shake]);
+
+  const iconStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: pop.get() }, { rotate: `${(1 - pop.get()) * -60}deg` }],
+  }));
+  const rippleStyle = useAnimatedStyle(() => ({
+    opacity: ripple.get() === 0 ? 0 : 0.8 * (1 - ripple.get()),
+    transform: [{ scale: 1 + ripple.get() * 1.4 }],
+  }));
+  const shakeStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: shake.get() }],
+  }));
+
   const entering = reduceMotion
     ? FadeIn.duration(motion.reducedFade.duration)
     : FadeInDown.springify()
-        .damping(motion.spring.soft.damping)
-        .stiffness(motion.spring.soft.stiffness);
+        .damping(motion.spring.bouncy.damping + 2)
+        .stiffness(motion.spring.bouncy.stiffness);
 
   return (
     <Animated.View
@@ -226,15 +271,17 @@ function SuccessToast({
       style={[styles.wrap, { bottom: insets.bottom + 78 }]}
       pointerEvents="none"
     >
-      <View
-        style={[styles.toast, styles.successToast, { backgroundColor: bg }]}
+      <Animated.View
+        style={[styles.toast, styles.successToast, { backgroundColor: bg }, shakeStyle]}
         accessibilityRole="alert"
         accessibilityLiveRegion="polite"
       >
-        <View
-          style={[styles.check, { backgroundColor: tone === "error" ? brand.error : accent }]}
-        >
-          <Feather name={tone === "error" ? "alert-circle" : "check"} size={14} color={brand.onMint} />
+        <View style={styles.checkSlot}>
+          <Animated.View style={[styles.check, styles.ripple, { borderColor: iconColor }, rippleStyle]} />
+          {burst ? <MistBurst color={iconColor} direction="around" count={8} spread={18} /> : null}
+          <Animated.View style={[styles.check, { backgroundColor: iconColor }, iconStyle]}>
+            <Feather name={tone === "error" ? "alert-circle" : "check"} size={14} color={brand.onMint} />
+          </Animated.View>
         </View>
         <Text style={[styles.message, styles.successText, { color: fg }]} numberOfLines={2}>
           {message}
@@ -242,7 +289,7 @@ function SuccessToast({
             <Text style={[styles.detail, { color: muted }]}>{`  ·  ${detail}`}</Text>
           ) : null}
         </Text>
-      </View>
+      </Animated.View>
     </Animated.View>
   );
 }
@@ -324,8 +371,12 @@ const styles = StyleSheet.create({
   },
   message: { flex: 1, fontSize: 15, fontWeight: "500" },
   successToast: { paddingRight: 18, paddingVertical: 10, gap: 12, alignSelf: "center" },
-  successText: { flex: 0, fontWeight: "700" },
+  // Size to the text (not `flex: 0`: on web that becomes a 0% basis and
+  // squeezes the message to its narrowest).
+  successText: { flexGrow: 0, flexShrink: 1, flexBasis: "auto", fontWeight: "700" },
   detail: { fontWeight: "400" },
+  checkSlot: { width: 22, height: 22, alignItems: "center", justifyContent: "center" },
+  ripple: { position: "absolute", backgroundColor: "transparent", borderWidth: 2 },
   check: {
     width: 22,
     height: 22,
