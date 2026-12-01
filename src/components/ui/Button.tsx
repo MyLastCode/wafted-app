@@ -8,7 +8,8 @@ import {
   ViewStyle,
 } from "react-native";
 import { Text } from "./Text";
-import { radii } from "../../constants/theme";
+import { fonts } from "../../constants/fonts";
+import { brand, radii } from "../../constants/theme";
 import { useTheme } from "../../context/ThemeContext";
 
 type Variant = "primary" | "outline" | "soft" | "danger";
@@ -21,6 +22,9 @@ type Props = {
   loading?: boolean;
   disabled?: boolean;
   icon?: ReactNode;
+  // Soft Trail Mint glow under a primary button: use on the one action a
+  // screen is built around (Log In, Sign Up).
+  glow?: boolean;
   style?: StyleProp<ViewStyle>;
 };
 
@@ -32,6 +36,7 @@ export default function Button({
   loading = false,
   disabled = false,
   icon,
+  glow = false,
   style,
 }: Props) {
   const { colors } = useTheme();
@@ -57,13 +62,15 @@ export default function Button({
           // Same border on every variant (transparent on filled ones), so
           // filled and outline buttons side by side are the same height.
           borderWidth: 1,
-          paddingVertical: small ? 7 : 14,
+          paddingVertical: small ? 7 : 13,
+          minHeight: small ? 36 : 49,
           paddingHorizontal: small ? 14 : 20,
           borderRadius: small ? 18 : variant === "soft" ? radii.lg : radii.pill,
           borderCurve: "continuous",
           opacity: disabled ? 0.5 : pressed ? 0.85 : 1,
           transform: [{ scale: pressed && !disabled ? 0.96 : 1 }],
         },
+        glow && variant === "primary" && !disabled && styles.glow,
         style,
       ]}
     >
@@ -80,7 +87,7 @@ export default function Button({
             style={{
               color: palette.fg,
               fontSize: small ? 13 : 16,
-              fontWeight: "600",
+              fontFamily: fonts.semiBold,
               flexShrink: 1,
             }}
           >
@@ -95,4 +102,11 @@ export default function Button({
 const styles = StyleSheet.create({
   base: { alignItems: "center", justifyContent: "center" },
   row: { flexDirection: "row", alignItems: "center", gap: 6, maxWidth: "100%" },
+  glow: {
+    shadowColor: brand.trailMint,
+    shadowOpacity: 0.35,
+    shadowRadius: 8, // ≈ blur 16
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 6,
+  },
 });

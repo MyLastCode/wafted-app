@@ -1,6 +1,7 @@
 import { BlurMask, Canvas, Circle, Group, Path, Skia } from "@shopify/react-native-skia";
 import { Component, ReactNode, useEffect } from "react";
 import {
+  cancelAnimation,
   Easing,
   useDerivedValue,
   useReducedMotion,
@@ -15,16 +16,37 @@ import { peakCenter, topoPath } from "./topoPath";
 // breathing, not like something to watch.
 const LOOP_MS = 24000;
 
-function TopoLines({ width, height }: { width: number; height: number }) {
+type Props = {
+  width: number;
+  height: number;
+  // 0–1: scales the thermal glows (Sign Up uses a calmer hero).
+  intensity?: number;
+  // Stop the loop while the screen isn't focused.
+  paused?: boolean;
+};
+
+function TopoLines({ width, height, intensity = 1, paused = false }: Props) {
   const reduceMotion = useReducedMotion();
   const t = useSharedValue(0);
 
   useEffect(() => {
-    if (reduceMotion) return;
+    // Reduce Motion: a static frame of the gradient.
+    if (reduceMotion || paused) return;
+    // Resume from wherever it stopped; one loop is 2π.
+    const from = t.get() % (Math.PI * 2);
+    t.set(from);
     t.set(
-      withRepeat(withTiming(Math.PI * 2, { duration: LOOP_MS, easing: Easing.linear }), -1, false),
+      withRepeat(
+        withTiming(from + Math.PI * 2, {
+          duration: LOOP_MS,
+          easing: Easing.linear,
+        }),
+        -1,
+        false,
+      ),
     );
-  }, [reduceMotion, t]);
+    return () => cancelAnimation(t);
+  }, [reduceMotion, paused, t]);
 
   const minor = useDerivedValue(
     () => Skia.Path.MakeFromSVGString(topoPath(width, height, t.get(), false)) ?? Skia.Path.Make(),
@@ -46,9 +68,15 @@ function TopoLines({ width, height }: { width: number; height: number }) {
     <Canvas style={{ width, height }} pointerEvents="none">
       <Group>
         <BlurMask blur={width * 0.14} style="normal" />
-        <Circle cx={warmX} cy={warmY} r={width * 0.5} color={THERMAL.warm} opacity={0.55} />
-        <Circle cx={hotX} cy={hotY} r={hotR} color={THERMAL.hot} opacity={0.6} />
-        <Circle cx={hotX} cy={hotY} r={width * 0.14} color={THERMAL.hotCore} opacity={0.35} />
+        <Circle cx={warmX} cy={warmY} r={width * 0.5} color={THERMAL.warm} opacity={0.6 * intensity} />
+        <Circle cx={hotX} cy={hotY} r={hotR} color={THERMAL.hot} opacity={0.6 * intensity} />
+        <Circle
+          cx={hotX}
+          cy={hotY}
+          r={width * 0.14}
+          color={THERMAL.hotCore}
+          opacity={0.45 * intensity}
+        />
       </Group>
       <Path path={minor} style="stroke" strokeWidth={1} color="rgba(255,255,255,0.16)" />
       <Path path={major} style="stroke" strokeWidth={1.6} color="rgba(255,255,255,0.34)" />
@@ -68,7 +96,7 @@ class SkipOnError extends Component<{ children: ReactNode }, { failed: boolean }
   }
 }
 
-export function TopoBackground(props: { width: number; height: number }) {
+export function TopoBackground(props: Props) {
   return (
     <SkipOnError>
       <TopoLines {...props} />

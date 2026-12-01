@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { HostInstance, Pressable, StyleSheet, View } from "react-native";
 import { AnimatedText, Text } from "../ui/Text";
-import Animated, {
+import {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,

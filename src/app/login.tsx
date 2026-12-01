@@ -2,21 +2,16 @@ import { useRouter } from "expo-router";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { useState } from "react";
 import { Alert, ScrollView, StyleSheet, View } from "react-native";
-import { Text } from "../components/ui/Text";
 import { auth } from "../../firebaseConfig";
 import SocialSignInButtons from "../components/SocialSignInButtons";
 import { TopoHero } from "../components/topo/TopoHero";
 import Button from "../components/ui/Button";
+import { Text } from "../components/ui/Text";
 import TextField from "../components/ui/TextField";
 import { useTheme } from "../context/ThemeContext";
 import { authErrorMessage } from "../lib/authErrors";
 
-// Rotated in the header, a few seconds each.
-const HERO_PHRASES = [
-  "Map the scents that make you.",
-  "Every scent leaves a trail.",
-  "Curate your scent story.",
-];
+const HEADLINE = ["Every scent\nleaves a trail."];
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -48,28 +43,28 @@ export default function LoginScreen() {
       contentContainerStyle={{ flexGrow: 1 }}
       keyboardShouldPersistTaps="handled"
     >
-      <TopoHero phrases={HERO_PHRASES} />
+      <TopoHero phrases={HEADLINE} />
 
+      {/* Solid form area: nothing animates behind the inputs. */}
       <View style={styles.form}>
-        <Text style={[styles.title, { color: colors.text }]}>Log In</Text>
-        <Text style={[styles.subtitle, { color: colors.secondaryText }]}>
-          Welcome back to your collection.
-        </Text>
-
         <TextField
           placeholder="Email"
+          accessibilityLabel="Email"
           value={email}
           onChangeText={setEmail}
           autoCapitalize="none"
           keyboardType="email-address"
           autoComplete="email"
+          textContentType="emailAddress"
         />
         <TextField
           placeholder="Password"
+          accessibilityLabel="Password"
           value={password}
           onChangeText={setPassword}
           secureTextEntry
           autoComplete="password"
+          textContentType="password"
         />
         <Text
           style={[styles.forgot, { color: colors.accentText }]}
@@ -79,20 +74,24 @@ export default function LoginScreen() {
               params: email.trim() ? { email: email.trim() } : {},
             })
           }
+          accessibilityRole="link"
           suppressHighlighting
         >
           Forgot password?
         </Text>
 
-        <Button title="Log In" onPress={handleLogin} loading={loading} />
+        <Button title="Log In" onPress={handleLogin} loading={loading} glow />
 
         <SocialSignInButtons />
 
         <Text
-          style={[styles.toggle, { color: colors.accentText }]}
+          style={[styles.toggle, { color: colors.secondaryText }]}
           onPress={() => router.push("/signup")}
+          accessibilityRole="link"
+          suppressHighlighting
         >
-          Don&apos;t have an account? Sign up
+          Don&apos;t have an account?{" "}
+          <Text style={[styles.toggleAction, { color: colors.accentText }]}>Sign up</Text>
         </Text>
       </View>
     </ScrollView>
@@ -100,15 +99,15 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  form: { padding: 20, paddingTop: 28, gap: 14 },
-  title: { fontSize: 28, fontWeight: "700" },
-  subtitle: { fontSize: 14, marginTop: -8 },
-  toggle: { textAlign: "center", fontSize: 14, marginTop: 6 },
+  form: { padding: 20, paddingTop: 24, paddingBottom: 32, gap: 14 },
+  toggle: { textAlign: "center", fontSize: 14, marginTop: 6, paddingVertical: 12 },
+  toggleAction: { fontWeight: "500" },
   forgot: {
     alignSelf: "flex-end",
     fontSize: 14,
-    fontWeight: "600",
+    fontWeight: "500",
     marginTop: -4,
-    paddingVertical: 4,
+    paddingVertical: 12,
+    paddingLeft: 12,
   },
 });

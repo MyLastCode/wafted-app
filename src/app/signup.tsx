@@ -93,13 +93,10 @@ export default function SignUpScreen() {
       style={{ flex: 1, backgroundColor: colors.background }}
       keyboardShouldPersistTaps="handled"
     >
-      <TopoHero phrases={["Start your scent map."]} height={250} />
+      {/* Shorter, calmer version of the Login hero. */}
+      <TopoHero phrases={["Join wafted"]} height={230} trailSize={120} intensity={0.7} />
 
       <View style={styles.form}>
-        <Text style={[styles.title, { color: colors.text }]}>
-          Create Account
-        </Text>
-
         <TextField
           placeholder="Email"
           value={email}
@@ -127,7 +124,10 @@ export default function SignUpScreen() {
         <View style={styles.termsRow}>
           <Pressable
             onPress={() => setAgreed(!agreed)}
-            hitSlop={8}
+            hitSlop={11}
+            accessibilityRole="checkbox"
+            accessibilityState={{ checked: agreed }}
+            accessibilityLabel="I agree to the Terms & Conditions and Privacy Policy"
             style={[
               styles.checkbox,
               agreed
@@ -157,15 +157,18 @@ export default function SignUpScreen() {
           </Text>
         </View>
 
-        <Button title="Sign Up" onPress={handleSignUp} loading={loading} />
+        <Button title="Sign Up" onPress={handleSignUp} loading={loading} glow />
 
         <SocialSignInButtons />
 
         <Text
-          style={[styles.toggle, { color: colors.accentText }]}
+          style={[styles.toggle, { color: colors.secondaryText }]}
           onPress={() => router.replace("/login")}
+          accessibilityRole="link"
+          suppressHighlighting
         >
-          Already have an account? Log in
+          Already have an account?{" "}
+          <Text style={[styles.toggleAction, { color: colors.accentText }]}>Log in</Text>
         </Text>
       </View>
     </ScrollView>
@@ -173,8 +176,7 @@ export default function SignUpScreen() {
 }
 
 const styles = StyleSheet.create({
-  form: { padding: 20, paddingTop: 22, gap: 12 },
-  title: { fontSize: 26, fontWeight: "700" },
+  form: { padding: 20, paddingTop: 24, paddingBottom: 32, gap: 12 },
   termsRow: {
     flexDirection: "row",
     gap: 10,
@@ -189,5 +191,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   termsText: { flex: 1, fontSize: 13, lineHeight: 19 },
-  toggle: { textAlign: "center", fontSize: 14, marginTop: 4 },
+  toggle: { textAlign: "center", fontSize: 14, marginTop: 4, paddingVertical: 12 },
+  toggleAction: { fontWeight: "500" },
 });

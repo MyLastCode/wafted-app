@@ -7,12 +7,24 @@ const LOOP_MS = 24000;
 
 // Web doesn't load Skia, so the same contour paths and thermal glows are
 // drawn as an inline SVG and updated each animation frame.
-export function TopoBackground({ width, height }: { width: number; height: number }) {
+export function TopoBackground({
+  width,
+  height,
+  intensity = 1,
+  paused = false,
+}: {
+  width: number;
+  height: number;
+  intensity?: number;
+  paused?: boolean;
+}) {
   const reduceMotion = useReducedMotion();
   const minorRef = useRef<SVGPathElement>(null);
   const majorRef = useRef<SVGPathElement>(null);
   const hotRef = useRef<SVGGElement>(null);
   const warmRef = useRef<SVGGElement>(null);
+  // Where the loop was when it paused, so it resumes without a jump.
+  const elapsed = useRef(0);
 
   useEffect(() => {
     const draw = (t: number) => {
@@ -24,28 +36,31 @@ export function TopoBackground({ width, height }: { width: number; height: numbe
       hotRef.current?.setAttribute("transform", `translate(${hot.x} ${hot.y}) scale(${pulse})`);
       warmRef.current?.setAttribute("transform", `translate(${warm.x} ${warm.y})`);
     };
-    draw(0);
-    if (reduceMotion) return;
+    const at = (ms: number) => ((ms % LOOP_MS) / LOOP_MS) * Math.PI * 2;
+    draw(at(elapsed.current));
+    // Reduce Motion: a static frame of the gradient.
+    if (reduceMotion || paused) return;
     let frame = 0;
-    const start = performance.now();
+    const start = performance.now() - elapsed.current;
     const tick = (now: number) => {
-      draw((((now - start) % LOOP_MS) / LOOP_MS) * Math.PI * 2);
+      elapsed.current = now - start;
+      draw(at(elapsed.current));
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [width, height, reduceMotion]);
+  }, [width, height, reduceMotion, paused]);
 
   return (
     <svg width={width} height={height} style={{ display: "block", pointerEvents: "none" }} aria-hidden>
       <defs>
         <radialGradient id="topo-hot">
-          <stop offset="0" stopColor={THERMAL.hotCore} stopOpacity={0.55} />
-          <stop offset="0.3" stopColor={THERMAL.hot} stopOpacity={0.55} />
+          <stop offset="0" stopColor={THERMAL.hotCore} stopOpacity={0.55 * intensity} />
+          <stop offset="0.3" stopColor={THERMAL.hot} stopOpacity={0.55 * intensity} />
           <stop offset="1" stopColor={THERMAL.hot} stopOpacity={0} />
         </radialGradient>
         <radialGradient id="topo-warm">
-          <stop offset="0" stopColor={THERMAL.warm} stopOpacity={0.6} />
+          <stop offset="0" stopColor={THERMAL.warm} stopOpacity={0.6 * intensity} />
           <stop offset="1" stopColor={THERMAL.warm} stopOpacity={0} />
         </radialGradient>
       </defs>
