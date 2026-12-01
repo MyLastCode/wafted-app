@@ -11,6 +11,7 @@ import {
   query,
   QueryConstraint,
   serverTimestamp,
+  setDoc,
   Timestamp,
   where,
 } from "firebase/firestore";
@@ -33,6 +34,12 @@ export type Story = {
   fragranceName: string;
   brand: string;
   photoURL: string | null;
+  // The wearer took their own photo (vs. the bottle's photo or none).
+  customPhoto: boolean;
+  // Copied from the bottle so the viewer can paint its aura without a read.
+  // Empty on stories shared before this was added.
+  accords: string[];
+  notes: string;
   note: string;
   createdAt: Date;
 };
@@ -109,6 +116,9 @@ export async function fetchStoryGroups(): Promise<StoryGroup[]> {
       fragranceName: data.fragranceName || "A fragrance",
       brand: data.brand || "",
       photoURL: data.photoURL ?? null,
+      customPhoto: data.customPhoto === true,
+      accords: Array.isArray(data.accords) ? data.accords : [],
+      notes: typeof data.notes === "string" ? data.notes : "",
       note: data.note || "",
       // A just-written story can briefly have no server time yet.
       createdAt: data.createdAt?.toDate?.() ?? new Date(),
@@ -135,7 +145,11 @@ export async function shareStory(fragrance: {
   name: string;
   brand: string;
   photoURL?: string | null;
+  accords?: string[];
+  notes?: string;
   note: string;
+  // Your own photo for today, instead of the bottle's.
+  customPhotoURL?: string | null;
 }) {
   const user = auth.currentUser;
   if (!user) throw new Error("You're not signed in.");
@@ -152,7 +166,10 @@ export async function shareStory(fragrance: {
     fragranceId: fragrance.id,
     fragranceName: fragrance.name,
     brand: fragrance.brand,
-    photoURL: fragrance.photoURL || null,
+    photoURL: fragrance.customPhotoURL || fragrance.photoURL || null,
+    customPhoto: !!fragrance.customPhotoURL,
+    accords: (fragrance.accords ?? []).slice(0, 8),
+    notes: (fragrance.notes ?? "").slice(0, 300),
     note: fragrance.note.trim().slice(0, STORY_NOTE_MAX),
     createdAt: serverTimestamp(),
     // Private accounts' stories are only for approved followers.
@@ -203,4 +220,83 @@ export async function markStorySeen(storyId: string) {
 
 export function hasUnseen(group: StoryGroup, seenIds: Set<string>) {
   return group.stories.some((s) => !seenIds.has(s.id));
+}
+
+// ---------- spritzes on stories ----------
+// One per person at stories/{storyId}/spritzes/{uid}. Only the story's owner
+// (and the person who spritzed) can read them, so there's no public count.
+
+export type StorySpritz = {
+  userId: string;
+  displayName: string;
+  photoURL: string | null;
+  emoji: string | null;
+};
+
+export async function loadMyStorySpritz(storyId: string): Promise<StorySpritz | null> {
+  const uid = auth.currentUser?.uid;
+  if (!uid) return null;
+  const snap = await getDoc(doc(db, "stories", storyId, "spritzes", uid));
+  return snap.exists() ? toSpritz(snap.data()) : null;
+}
+
+export async function spritzStory(storyId: string, emoji: string | null) {
+  const user = auth.currentUser;
+  if (!user) throw new Error("You're not signed in.");
+  const profileSnap = await getDoc(doc(db, "users", user.uid));
+  const profile = profileSnap.exists() ? profileSnap.data() : {};
+  await setDoc(doc(db, "stories", storyId, "spritzes", user.uid), {
+    userId: user.uid,
+    displayName: profile.displayName || "A collector",
+    photoURL: profile.photoURL || null,
+    createdAt: serverTimestamp(),
+    ...(emoji ? { emoji } : {}),
+  });
+}
+
+export async function unspritzStory(storyId: string) {
+  const uid = auth.currentUser?.uid;
+  if (!uid) return;
+  await deleteDoc(doc(db, "stories", storyId, "spritzes", uid));
+}
+
+// Owner only: who spritzed this story, newest first.
+export async function loadStorySpritzes(storyId: string): Promise<StorySpritz[]> {
+  const snap = await getDocs(
+    query(collection(db, "stories", storyId, "spritzes"), orderBy("createdAt", "desc"), limit(50)),
+  );
+  return snap.docs.map((d) => toSpritz(d.data()));
+}
+
+function toSpritz(data: Record<string, unknown>): StorySpritz {
+  return {
+    userId: String(data.userId ?? ""),
+    displayName: typeof data.displayName === "string" ? data.displayName : "A collector",
+    photoURL: typeof data.photoURL === "string" ? data.photoURL : null,
+    emoji: typeof data.emoji === "string" ? data.emoji : null,
+  };
+}
+
+// Accord families for an older story that didn't copy them: read the bottle.
+const familySourceCache = new Map<string, { accords: string[]; notes: string }>();
+
+export async function storyScentSource(story: Story): Promise<{ accords: string[]; notes: string }> {
+  if (story.accords.length || story.notes) return { accords: story.accords, notes: story.notes };
+  const hit = familySourceCache.get(story.fragranceId);
+  if (hit) return hit;
+  let source = { accords: [] as string[], notes: "" };
+  if (story.fragranceId) {
+    try {
+      const snap = await getDoc(doc(db, "fragrances", story.fragranceId));
+      const data = snap.exists() ? snap.data() : {};
+      source = {
+        accords: Array.isArray(data.accords) ? data.accords : [],
+        notes: typeof data.notes === "string" ? data.notes : "",
+      };
+    } catch {
+      // A bottle you can't read (private, deleted): plain aura.
+    }
+  }
+  familySourceCache.set(story.fragranceId, source);
+  return source;
 }

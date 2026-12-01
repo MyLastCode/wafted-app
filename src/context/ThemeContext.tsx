@@ -72,6 +72,23 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   );
 }
 
+// Forces a theme for one subtree, e.g. the always-dark story viewer, so
+// shared components inside it pick the right colours.
+export function ThemeOverride({
+  theme,
+  children,
+}: {
+  theme: ResolvedTheme;
+  children: ReactNode;
+}) {
+  const parent = useTheme();
+  const value = useMemo(
+    () => ({ ...parent, theme, colors: theme === "dark" ? darkColors : lightColors }),
+    [parent, theme],
+  );
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
+}
+
 export function useTheme() {
   const ctx = useContext(ThemeContext);
   if (!ctx) {

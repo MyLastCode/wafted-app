@@ -133,6 +133,15 @@ service cloud.firestore {
       return post.get('private', false) == false || insider(post.userId);
     }
 
+    function storyVisible(storyId) {
+      let story = get(/databases/$(database)/documents/stories/$(storyId)).data;
+      return story.get('private', false) == false || insider(story.userId);
+    }
+
+    function storyOwner(storyId) {
+      return get(/databases/$(database)/documents/stories/$(storyId)).data.userId == request.auth.uid;
+    }
+
     // ---------- users ----------
 
     match /users/{uid} {
@@ -393,6 +402,26 @@ service cloud.firestore {
         && privacyMatchesOwner();
 
       allow delete: if signedIn() && resource.data.userId == request.auth.uid;
+
+      // Spritzes on a story: one per person, keyed by their uid. Private to
+      // the story's owner and the person who spritzed (no public count).
+      match /spritzes/{spritzUid} {
+        allow get: if isUser(spritzUid) || storyOwner(storyId);
+        allow list: if storyOwner(storyId);
+
+        allow create: if isUser(spritzUid)
+          && storyVisible(storyId)
+          && !storyOwner(storyId)
+          && request.resource.data.userId == request.auth.uid
+          && request.resource.data.keys().hasOnly(['userId', 'displayName', 'photoURL', 'createdAt', 'emoji'])
+          && request.resource.data.displayName is string
+          && request.resource.data.displayName.size() <= 60
+          && (!('emoji' in request.resource.data)
+            || (request.resource.data.emoji is string
+              && request.resource.data.emoji.size() <= 8));
+
+        allow delete: if isUser(spritzUid);
+      }
     }
 
     // ---------- reports ----------

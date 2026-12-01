@@ -129,6 +129,7 @@ export default function FragranceScreen() {
           uri={fragrance.photoURL}
           name={fragrance.name}
           brand={fragrance.brand}
+          accords={fragrance.accords}
           style={styles.heroImage}
         />
         <Text style={styles.name}>{fragrance.name}</Text>

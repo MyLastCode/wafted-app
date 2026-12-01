@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Modal, Pressable, StyleSheet, View } from "react-native";
 import Animated, {
   Easing,
@@ -19,6 +19,7 @@ import { fonts } from "../constants/fonts";
 import { motion } from "../constants/motion";
 import { brand, ThemeColors } from "../constants/theme";
 import { useTheme } from "../context/ThemeContext";
+import { useCountUp } from "../hooks/useCountUp";
 import { haptics } from "../lib/haptics";
 import { MILESTONE_MESSAGES, MILESTONES } from "../lib/milestones";
 import { playSpritz } from "../lib/sound";
@@ -144,32 +145,6 @@ function RisingTrails({ color }: { color: string }) {
   );
 }
 
-// Counts from `from` to `to` on the JS thread (a handful of re-renders).
-function useCountUp(from: number, to: number, run: boolean) {
-  const [value, setValue] = useState(run ? from : to);
-  useEffect(() => {
-    if (!run) return;
-    let frame = 0;
-    let startAt = 0;
-    const startTimer = setTimeout(() => {
-      const tick = (now: number) => {
-        if (!startAt) startAt = now;
-        const p = Math.min(1, (now - startAt) / COUNT_MS);
-        // Ease out so the last numbers tick slower, like a counter settling.
-        const eased = 1 - Math.pow(1 - p, 3);
-        setValue(Math.round(from + (to - from) * eased));
-        if (p < 1) frame = requestAnimationFrame(tick);
-      };
-      frame = requestAnimationFrame(tick);
-    }, COUNT_START_MS);
-    return () => {
-      clearTimeout(startTimer);
-      cancelAnimationFrame(frame);
-    };
-  }, [from, to, run]);
-  return value;
-}
-
 // Shown over the Collection tab the first time it reaches a milestone.
 export function MilestoneCelebration({
   milestone,
@@ -194,7 +169,7 @@ function Celebration({ milestone, onClose }: { milestone: number; onClose: () =>
   const index = MILESTONES.indexOf(milestone);
   const previous = index > 0 ? MILESTONES[index - 1] : 0;
   const next = MILESTONES[index + 1];
-  const shown = useCountUp(previous, milestone, !reduceMotion);
+  const shown = useCountUp(previous, milestone, !reduceMotion, COUNT_START_MS, COUNT_MS);
 
   const card = useSharedValue(reduceMotion ? 1 : 0);
   const badge = useSharedValue(reduceMotion ? 1 : 0);

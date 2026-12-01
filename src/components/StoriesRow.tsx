@@ -1,13 +1,27 @@
 import { Ionicons } from "@expo/vector-icons";
+import { LinearGradient } from "expo-linear-gradient";
+import { useEffect } from "react";
 import { Pressable, ScrollView, StyleSheet, View } from "react-native";
+import Animated, {
+  cancelAnimation,
+  Easing,
+  FadeInRight,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from "react-native-reanimated";
+import { motion } from "../constants/motion";
 import { Text } from "./ui/Text";
-import { ThemeColors } from "../constants/theme";
+import { brand, ThemeColors } from "../constants/theme";
 import { hasUnseen, StoryGroup } from "../lib/stories";
 import Avatar from "./ui/Avatar";
 
 const AVATAR = 60;
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-// The row of story bubbles at the top of the Feed. An accent-colored ring
+// The row of story bubbles at the top of the Feed. A glowing mint ring
 // means there's something you haven't watched yet.
 export function StoriesRow({
   groups,
@@ -29,6 +43,7 @@ export function StoriesRow({
   onAdd: () => void;
 }) {
   const styles = createStyles(colors);
+  const reduceMotion = useReducedMotion();
   const myGroup = groups.find((g) => g.userId === myUid);
   const others = groups.filter((g) => g.userId !== myUid);
 
@@ -72,9 +87,10 @@ export function StoriesRow({
         </Text>
       </View>
 
-      {others.map((group) => (
-        <Pressable
+      {others.map((group, i) => (
+        <AnimatedPressable
           key={group.userId}
+          entering={reduceMotion ? undefined : FadeInRight.delay(60 + i * motion.stagger).springify().damping(18)}
           style={styles.item}
           onPress={() => onOpen(group.userId)}
           accessibilityRole="button"
@@ -90,12 +106,14 @@ export function StoriesRow({
           <Text style={styles.name} numberOfLines={1}>
             {group.displayName}
           </Text>
-        </Pressable>
+        </AnimatedPressable>
       ))}
     </ScrollView>
   );
 }
 
+// Unseen: a Trail Mint → Mist gradient ring that breathes a little.
+// Seen: a quiet hairline. No story: no ring.
 function Ring({
   active,
   hasStory,
@@ -107,23 +125,42 @@ function Ring({
   colors: ThemeColors;
   children: React.ReactNode;
 }) {
+  const reduceMotion = useReducedMotion();
+  const glow = useSharedValue(0);
+  useEffect(() => {
+    if (!active || reduceMotion) {
+      cancelAnimation(glow);
+      glow.set(0);
+      return;
+    }
+    glow.set(withRepeat(withTiming(1, { duration: 1400, easing: Easing.inOut(Easing.sin) }), -1, true));
+    return () => cancelAnimation(glow);
+  }, [active, reduceMotion, glow]);
+  const ringStyle = useAnimatedStyle(() => ({ transform: [{ scale: 1 + 0.03 * glow.get() }] }));
+
+  if (active) {
+    return (
+      <Animated.View style={ringStyle}>
+        <LinearGradient
+          colors={[brand.trailMint, brand.mist, brand.trailMint]}
+          start={{ x: 0, y: 1 }}
+          end={{ x: 1, y: 0 }}
+          style={ringBox}
+        >
+          <View style={[innerBox, { backgroundColor: colors.background }]}>{children}</View>
+        </LinearGradient>
+      </Animated.View>
+    );
+  }
   return (
-    <View
-      style={{
-        padding: 3,
-        borderRadius: AVATAR,
-        borderWidth: 2.5,
-        borderColor: active
-          ? colors.accent
-          : hasStory
-            ? colors.border
-            : "transparent",
-      }}
-    >
+    <View style={[ringBox, { borderWidth: 1.5, borderColor: hasStory ? colors.border : "transparent", padding: 4 }]}>
       {children}
     </View>
   );
 }
+
+const ringBox = { padding: 3, borderRadius: AVATAR } as const;
+const innerBox = { padding: 2.5, borderRadius: AVATAR } as const;
 
 function createStyles(colors: ThemeColors) {
   return StyleSheet.create({

@@ -608,6 +608,7 @@ export default function DiscoverScreen() {
             <FragranceImage
               name={row.fragrance.name}
               brand={row.fragrance.brand}
+              accords={row.fragrance.accords}
               style={styles.resultThumb}
             />
             <View style={styles.rowText}>

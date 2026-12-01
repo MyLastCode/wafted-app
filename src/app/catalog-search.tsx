@@ -128,6 +128,7 @@ export default function CatalogSearchScreen() {
               <FragranceImage
                 name={item.name}
                 brand={item.brand}
+                accords={item.accords}
                 style={styles.thumb}
               />
               <View style={styles.resultText}>
