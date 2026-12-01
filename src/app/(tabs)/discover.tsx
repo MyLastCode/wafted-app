@@ -20,6 +20,7 @@ import { AnimatedPressable } from "../../components/AnimatedPressable";
 import { FadeInItem } from "../../components/FadeInItem";
 import FragranceImage from "../../components/FragranceImage";
 import { BottleCard } from "../../components/liveliness/BottleCard";
+import { RandomPicks } from "../../components/RandomPicks";
 import { SkeletonBlock } from "../../components/SkeletonBlock";
 import Avatar from "../../components/ui/Avatar";
 import { fonts } from "../../constants/fonts";
@@ -567,6 +568,11 @@ export default function DiscoverScreen() {
                   : "Try a different name, brand, or note."
                 : "Try a different name."}
             </Text>
+            {searchMode === "fragrances" && !catalogError ? (
+              <View style={styles.emptyPicks}>
+                <RandomPicks title="Or try one of these" target="view" />
+              </View>
+            ) : null}
           </View>
         ) : undefined
       }
@@ -822,6 +828,7 @@ function createStyles(colors: ThemeColors) {
       color: colors.tertiaryText,
       marginTop: 2,
     },
+    emptyPicks: { alignSelf: "stretch", marginHorizontal: -32, marginTop: 28 },
     emptyState: {
       alignItems: "center",
       justifyContent: "center",

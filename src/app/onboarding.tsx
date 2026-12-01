@@ -15,6 +15,7 @@ import {
 import Animated, { FadeIn, FadeInRight, FadeOutLeft, ZoomIn } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { auth, db } from "../../firebaseConfig";
+import { RandomPicks } from "../components/RandomPicks";
 import { SuggestedFragrances } from "../components/SuggestedFragrances";
 import { TopoHero } from "../components/topo/TopoHero";
 import Avatar from "../components/ui/Avatar";
@@ -523,7 +524,9 @@ export default function OnboardingScreen() {
 
               {likes.length > 0 || done.fragrance ? (
                 <SuggestedFragrances title="Picked for you" seedFamilies={likes} />
-              ) : null}
+              ) : (
+                <RandomPicks title="Or start anywhere" />
+              )}
 
               <Button
                 title="Search the catalog"

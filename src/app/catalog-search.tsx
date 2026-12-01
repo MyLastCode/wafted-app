@@ -10,6 +10,7 @@ import {
   View,
 } from "react-native";
 import FragranceImage from "../components/FragranceImage";
+import { RandomPicks } from "../components/RandomPicks";
 import { SuggestedFragrances } from "../components/SuggestedFragrances";
 import { ThemeColors } from "../constants/theme";
 import { useTheme } from "../context/ThemeContext";
@@ -108,6 +109,7 @@ export default function CatalogSearchScreen() {
             Start typing to search {catalog.length.toLocaleString()} fragrances.
           </Text>
           <SuggestedFragrances title="Or start with these" />
+          <RandomPicks />
         </View>
       ) : filteredResults.length === 0 && deferredSearch === searchText ? (
         <Text style={styles.hint}>

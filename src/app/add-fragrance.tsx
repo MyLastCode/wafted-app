@@ -17,6 +17,7 @@ import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
 import { auth, db } from "../../firebaseConfig";
 import Button from "../components/ui/Button";
 import TextField from "../components/ui/TextField";
+import { RandomPicks } from "../components/RandomPicks";
 import { SuggestedFragrances } from "../components/SuggestedFragrances";
 import { Aura } from "../components/liveliness/Aura";
 import { BottleSilhouette } from "../components/liveliness/BottleSilhouette";
@@ -118,8 +119,9 @@ export default function AddFragranceScreen() {
         />
       </Animated.View>
 
-      <Animated.View entering={FadeInDown.delay(40).duration(260)}>
+      <Animated.View entering={FadeInDown.delay(40).duration(260)} style={styles.rows}>
         <SuggestedFragrances />
+        <RandomPicks />
       </Animated.View>
 
       <Animated.View entering={FadeInDown.delay(80).duration(260)} style={styles.dividerRow}>
@@ -236,6 +238,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   fields: { gap: 16 },
+  rows: { gap: 24 },
   readsAs: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8, marginTop: -6 },
   readsAsLabel: { fontSize: 13 },
   familyChip: {
