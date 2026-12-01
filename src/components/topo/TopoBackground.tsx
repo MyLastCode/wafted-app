@@ -9,7 +9,7 @@ import {
   withRepeat,
   withTiming,
 } from "react-native-reanimated";
-import { THERMAL } from "./thermal";
+import { THERMAL, ThermalPalette } from "./thermal";
 import { peakCenter, topoPath } from "./topoPath";
 
 // One full loop of the contour drift. Slow on purpose: it should feel like
@@ -23,9 +23,20 @@ type Props = {
   intensity?: number;
   // Stop the loop while the screen isn't focused.
   paused?: boolean;
+  // Glow colours; defaults to the auth hero's.
+  palette?: ThermalPalette;
+  // false = glows only (a soft, blurred ambient background).
+  lines?: boolean;
 };
 
-function TopoLines({ width, height, intensity = 1, paused = false }: Props) {
+function TopoLines({
+  width,
+  height,
+  intensity = 1,
+  paused = false,
+  palette = THERMAL,
+  lines = true,
+}: Props) {
   const reduceMotion = useReducedMotion();
   const t = useSharedValue(0);
 
@@ -68,18 +79,22 @@ function TopoLines({ width, height, intensity = 1, paused = false }: Props) {
     <Canvas style={{ width, height }} pointerEvents="none">
       <Group>
         <BlurMask blur={width * 0.14} style="normal" />
-        <Circle cx={warmX} cy={warmY} r={width * 0.5} color={THERMAL.warm} opacity={0.6 * intensity} />
-        <Circle cx={hotX} cy={hotY} r={hotR} color={THERMAL.hot} opacity={0.6 * intensity} />
+        <Circle cx={warmX} cy={warmY} r={width * 0.5} color={palette.warm} opacity={0.6 * intensity} />
+        <Circle cx={hotX} cy={hotY} r={hotR} color={palette.hot} opacity={0.6 * intensity} />
         <Circle
           cx={hotX}
           cy={hotY}
           r={width * 0.14}
-          color={THERMAL.hotCore}
+          color={palette.hotCore}
           opacity={0.45 * intensity}
         />
       </Group>
-      <Path path={minor} style="stroke" strokeWidth={1} color="rgba(255,255,255,0.16)" />
-      <Path path={major} style="stroke" strokeWidth={1.6} color="rgba(255,255,255,0.34)" />
+      {lines ? (
+        <>
+          <Path path={minor} style="stroke" strokeWidth={1} color="rgba(255,255,255,0.16)" />
+          <Path path={major} style="stroke" strokeWidth={1.6} color="rgba(255,255,255,0.34)" />
+        </>
+      ) : null}
     </Canvas>
   );
 }

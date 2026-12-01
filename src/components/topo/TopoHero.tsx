@@ -75,7 +75,7 @@ export function TopoHero({
         style={[styles.trail, { top: insets.top + (compact ? 8 : 20) }]}
         pointerEvents="none"
       >
-        <TrailMark size={compact ? trailSize * 0.62 : trailSize} color={brand.mist} opacity={0.9} />
+        <TrailMark size={compact ? trailSize * 0.62 : trailSize} color={brand.white} />
       </View>
 
       <LinearGradient

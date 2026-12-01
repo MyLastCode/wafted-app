@@ -1,6 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { useReducedMotion } from "react-native-reanimated";
-import { THERMAL } from "./thermal";
+import { THERMAL, ThermalPalette } from "./thermal";
 import { peakCenter, topoPath } from "./topoPath";
 
 const LOOP_MS = 24000;
@@ -12,12 +12,18 @@ export function TopoBackground({
   height,
   intensity = 1,
   paused = false,
+  palette = THERMAL,
+  lines = true,
 }: {
   width: number;
   height: number;
   intensity?: number;
   paused?: boolean;
+  palette?: ThermalPalette;
+  lines?: boolean;
 }) {
+  // Gradient ids are page-global: keep each instance's own.
+  const id = useId().replace(/:/g, "");
   const reduceMotion = useReducedMotion();
   const minorRef = useRef<SVGPathElement>(null);
   const majorRef = useRef<SVGPathElement>(null);
@@ -54,24 +60,28 @@ export function TopoBackground({
   return (
     <svg width={width} height={height} style={{ display: "block", pointerEvents: "none" }} aria-hidden>
       <defs>
-        <radialGradient id="topo-hot">
-          <stop offset="0" stopColor={THERMAL.hotCore} stopOpacity={0.55 * intensity} />
-          <stop offset="0.3" stopColor={THERMAL.hot} stopOpacity={0.55 * intensity} />
-          <stop offset="1" stopColor={THERMAL.hot} stopOpacity={0} />
+        <radialGradient id={`${id}-hot`}>
+          <stop offset="0" stopColor={palette.hotCore} stopOpacity={0.55 * intensity} />
+          <stop offset="0.3" stopColor={palette.hot} stopOpacity={0.55 * intensity} />
+          <stop offset="1" stopColor={palette.hot} stopOpacity={0} />
         </radialGradient>
-        <radialGradient id="topo-warm">
-          <stop offset="0" stopColor={THERMAL.warm} stopOpacity={0.6 * intensity} />
-          <stop offset="1" stopColor={THERMAL.warm} stopOpacity={0} />
+        <radialGradient id={`${id}-warm`}>
+          <stop offset="0" stopColor={palette.warm} stopOpacity={0.6 * intensity} />
+          <stop offset="1" stopColor={palette.warm} stopOpacity={0} />
         </radialGradient>
       </defs>
       <g ref={warmRef}>
-        <circle r={width * 0.62} fill="url(#topo-warm)" />
+        <circle r={width * 0.62} fill={`url(#${id}-warm)`} />
       </g>
       <g ref={hotRef}>
-        <circle r={width * 0.56} fill="url(#topo-hot)" />
+        <circle r={width * 0.56} fill={`url(#${id}-hot)`} />
       </g>
-      <path ref={minorRef} fill="none" stroke="rgba(255,255,255,0.16)" strokeWidth={1} />
-      <path ref={majorRef} fill="none" stroke="rgba(255,255,255,0.34)" strokeWidth={1.6} />
+      {lines ? (
+        <>
+          <path ref={minorRef} fill="none" stroke="rgba(255,255,255,0.16)" strokeWidth={1} />
+          <path ref={majorRef} fill="none" stroke="rgba(255,255,255,0.34)" strokeWidth={1.6} />
+        </>
+      ) : null}
     </svg>
   );
 }

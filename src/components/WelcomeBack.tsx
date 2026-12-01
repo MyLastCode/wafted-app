@@ -1,6 +1,6 @@
 import { signOut } from "firebase/auth";
 import { useEffect, useRef, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, {
   cancelAnimation,
   Easing,
@@ -22,7 +22,10 @@ import { useTheme } from "../context/ThemeContext";
 import { signOutEverywhere } from "../lib/socialAuth";
 import { loadWelcomeStats, WelcomeStats } from "../lib/welcomeStats";
 import { Logo } from "./brand/Logo";
+import { Halo } from "./liveliness/Halo";
 import RemoteImage from "./RemoteImage";
+import { THERMAL_AMBIENT } from "./topo/thermal";
+import { TopoBackground } from "./topo/TopoBackground";
 import { useErrorToast } from "./UndoToast";
 import { Text } from "./ui/Text";
 
@@ -39,12 +42,14 @@ const MIN_VISIBLE_MS = 1400;
 const DONE_HOLD_MS = 650;
 const RING = 132;
 const AVATAR = 112;
+const HALO = 300;
 
 type Phase = "loading" | "done";
 
 export function WelcomeBack({ onDone }: { onDone: () => void }) {
   const { colors, theme } = useTheme();
   const insets = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
   const reduceMotion = useReducedMotion();
   const showError = useErrorToast();
   const [phase, setPhase] = useState<Phase>("loading");
@@ -113,10 +118,26 @@ export function WelcomeBack({ onDone }: { onDone: () => void }) {
       ]}
       accessibilityViewIsModal
     >
+      {/* The login's thermal glows, blurred and full-screen: heat drifting in
+          from the corners while the centre stays calm for the text. */}
+      <Animated.View
+        entering={reduceMotion ? undefined : FadeIn.duration(700)}
+        style={StyleSheet.absoluteFill}
+        pointerEvents="none"
+      >
+        <TopoBackground
+          width={width}
+          height={height}
+          palette={THERMAL_AMBIENT[theme]}
+          intensity={1}
+          lines={false}
+        />
+      </Animated.View>
       <Logo variant="lockup" size={24} wordmarkColor={colors.text} style={styles.lockup} />
 
       <View style={styles.center}>
         <Animated.View entering={enter(0)} style={styles.ringWrap}>
+          <BreathingHalo done={phase === "done"} />
           <ProgressRing done={phase === "done"} trackColor={track} />
           {photoURL ? (
             <RemoteImage
@@ -217,6 +238,48 @@ function Stat({
   );
 }
 
+// Mint light pooling behind the avatar: breathes while signing in, then
+// blooms once when the session is confirmed.
+function BreathingHalo({ done }: { done: boolean }) {
+  const { theme } = useTheme();
+  const reduceMotion = useReducedMotion();
+  const breath = useSharedValue(0);
+
+  useEffect(() => {
+    if (reduceMotion) {
+      breath.set(done ? 1 : 0.5);
+      return;
+    }
+    if (done) {
+      breath.set(withTiming(1.6, { duration: 520, easing: Easing.out(Easing.cubic) }));
+      return () => cancelAnimation(breath);
+    }
+    breath.set(
+      withRepeat(
+        withTiming(1, { duration: 1400, easing: Easing.inOut(Easing.sin) }),
+        -1,
+        true,
+      ),
+    );
+    return () => cancelAnimation(breath);
+  }, [reduceMotion, done, breath]);
+
+  const style = useAnimatedStyle(() => ({
+    opacity: 0.55 + 0.45 * Math.min(breath.get(), 1),
+    transform: [{ scale: 0.88 + 0.16 * breath.get() }],
+  }));
+
+  return (
+    <Animated.View style={[styles.halo, style]} pointerEvents="none">
+      <Halo
+        size={HALO}
+        color={theme === "dark" ? brand.trailMint : brand.mist}
+        opacity={theme === "dark" ? 0.55 : 0.7}
+      />
+    </Animated.View>
+  );
+}
+
 // Trail Mint arc spinning on a faint track; closes into a full ring once
 // the session is confirmed.
 function ProgressRing({ done, trackColor }: { done: boolean; trackColor: string }) {
@@ -304,6 +367,7 @@ const styles = StyleSheet.create({
     borderRadius: RING / 2,
     borderWidth: 4,
   },
+  halo: { position: "absolute", width: HALO, height: HALO },
   avatar: { width: AVATAR, height: AVATAR, borderRadius: AVATAR / 2 },
   initialAvatar: {
     backgroundColor: brand.trailMint,
