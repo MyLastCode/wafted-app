@@ -2,7 +2,8 @@ import { Ionicons } from "@expo/vector-icons";
 import * as AppleAuthentication from "expo-apple-authentication";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { Alert, Platform, StyleSheet, Text, View } from "react-native";
+import { Alert, Platform, StyleSheet, View } from "react-native";
+import { Text } from "./ui/Text";
 import { useTheme } from "../context/ThemeContext";
 import { authErrorMessage } from "../lib/authErrors";
 import {

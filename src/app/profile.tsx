@@ -9,9 +9,9 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from "react-native";
+import { Text } from "../components/ui/Text";
 import { auth, db } from "../../firebaseConfig";
 import { Signature4Picker } from "../components/liveliness/Signature4Picker";
 import Avatar from "../components/ui/Avatar";

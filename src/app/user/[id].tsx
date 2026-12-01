@@ -16,9 +16,9 @@ import {
   FlatList,
   Pressable,
   StyleSheet,
-  Text,
   View,
 } from "react-native";
+import { Text } from "../../components/ui/Text";
 import { auth, db } from "../../../firebaseConfig";
 import { AnimatedPressable } from "../../components/AnimatedPressable";
 import { FadeInItem } from "../../components/FadeInItem";
@@ -440,7 +440,7 @@ function createStyles(colors: ThemeColors) {
     },
     profileStats: { marginLeft: 16, flex: 1, gap: 6 },
     displayName: {
-      fontFamily: fonts.serifSemiBold,
+      fontFamily: fonts.semiBold,
       fontSize: 28,
       letterSpacing: -0.5,
       color: colors.text,

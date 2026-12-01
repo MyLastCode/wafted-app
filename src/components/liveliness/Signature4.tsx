@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import { Text } from "../ui/Text";
 import { fonts } from "../../constants/fonts";
 import { useTheme } from "../../context/ThemeContext";
 import { BottleCard, BottleFragrance } from "./BottleCard";
@@ -77,7 +78,7 @@ const styles = StyleSheet.create({
     alignItems: "baseline",
     marginBottom: 10,
   },
-  title: { fontFamily: fonts.serifSemiBold, fontSize: 18 },
+  title: { fontFamily: fonts.semiBold, fontSize: 18 },
   edit: { fontSize: 15, paddingVertical: 4, paddingLeft: 12 },
   row: { flexDirection: "row", justifyContent: "space-between" },
   rowReadOnly: { justifyContent: "flex-start", gap: 14 },

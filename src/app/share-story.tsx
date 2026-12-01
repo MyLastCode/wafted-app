@@ -10,9 +10,9 @@ import {
   Platform,
   Pressable,
   StyleSheet,
-  Text,
   View,
 } from "react-native";
+import { Text } from "../components/ui/Text";
 import FragranceImage from "../components/FragranceImage";
 import Button from "../components/ui/Button";
 import TextField from "../components/ui/TextField";
@@ -181,7 +181,7 @@ function createStyles(colors: ThemeColors) {
     },
     listContent: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 16, gap: GAP },
     heading: {
-      fontFamily: fonts.serifSemiBold,
+      fontFamily: fonts.semiBold,
       fontSize: 20,
       color: colors.text,
       marginBottom: 6,

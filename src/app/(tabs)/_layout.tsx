@@ -4,6 +4,7 @@ import { View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { NewPostButton } from "../../components/NewPostButton";
 import { SettingsButton } from "../../components/SettingsButton";
+import { fonts } from "../../constants/fonts";
 import { useTheme } from "../../context/ThemeContext";
 
 // Expo Router reads the starting tab from this export (`anchor` replaced
@@ -49,7 +50,7 @@ export default function TabsLayout() {
         lazy: false,
         headerStyle: { backgroundColor: colors.background },
         headerTintColor: colors.text,
-        headerTitleStyle: { fontWeight: "800", fontSize: 20 },
+        headerTitleStyle: { fontFamily: fonts.semiBold, fontSize: 20 },
         headerShadowVisible: false,
         headerRight: () => <SettingsButton />,
         sceneStyle: { backgroundColor: colors.background },
@@ -68,7 +69,7 @@ export default function TabsLayout() {
           shadowOffset: { width: 0, height: -2 },
           elevation: 8,
         },
-        tabBarLabelStyle: { fontSize: 12, fontWeight: "600", marginTop: 4 },
+        tabBarLabelStyle: { fontSize: 12, fontFamily: fonts.medium, marginTop: 4 },
         tabBarActiveTintColor: colors.text,
         tabBarInactiveTintColor: colors.tertiaryText,
       }}

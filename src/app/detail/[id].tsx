@@ -10,10 +10,10 @@ import {
   Alert,
   Pressable,
   StyleSheet,
-  Text,
   useWindowDimensions,
   View,
 } from "react-native";
+import { Text } from "../../components/ui/Text";
 import Animated, {
   Extrapolation,
   interpolate,

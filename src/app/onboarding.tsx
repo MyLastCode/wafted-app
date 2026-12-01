@@ -9,9 +9,9 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from "react-native";
+import { Text } from "../components/ui/Text";
 import Animated, { FadeIn, FadeInRight, FadeOutLeft, ZoomIn } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { auth, db } from "../../firebaseConfig";
@@ -645,7 +645,7 @@ const styles = StyleSheet.create({
   choiceTitle: { fontSize: 16, fontWeight: "700", marginBottom: 3 },
   choiceBody: { fontSize: 13, lineHeight: 18 },
   footnote: { fontSize: 13 },
-  question: { fontFamily: fonts.serifSemiBold, fontSize: 17 },
+  question: { fontFamily: fonts.semiBold, fontSize: 17 },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
   chip: {
     flexDirection: "row",

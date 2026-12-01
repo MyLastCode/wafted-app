@@ -8,13 +8,13 @@ import {
 import { doc, serverTimestamp, setDoc } from "firebase/firestore";
 import { useCallback, useState } from "react";
 import {
-    Alert,
-    Pressable,
-    ScrollView,
-    StyleSheet,
-    Text,
-    View,
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  View,
 } from "react-native";
+import { Text } from "../components/ui/Text";
 import { auth, db } from "../../firebaseConfig";
 import SocialSignInButtons from "../components/SocialSignInButtons";
 import { TopoHero } from "../components/topo/TopoHero";

@@ -4,10 +4,10 @@ import {
   Pressable,
   StyleProp,
   StyleSheet,
-  Text,
   View,
   ViewStyle,
 } from "react-native";
+import { Text } from "./Text";
 import { radii } from "../../constants/theme";
 import { useTheme } from "../../context/ThemeContext";
 

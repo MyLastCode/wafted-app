@@ -16,10 +16,10 @@ import {
   Image,
   ScrollView,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from "react-native";
+import { Text } from "../components/ui/Text";
 import { auth, db } from "../../firebaseConfig";
 import { AnimatedPressable } from "../components/AnimatedPressable";
 import TextField from "../components/ui/TextField";

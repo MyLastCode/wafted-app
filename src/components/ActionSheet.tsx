@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text } from "react-native";
+import { Pressable, StyleSheet } from "react-native";
+import { Text } from "./ui/Text";
 import { BottomSheet } from "./BottomSheet";
 import { radii, ThemeColors } from "../constants/theme";
 import { useTheme } from "../context/ThemeContext";

@@ -10,9 +10,9 @@ import {
   RefreshControl,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from "react-native";
+import { Text } from "../../components/ui/Text";
 import Chip from "../../components/ui/Chip";
 import {
   SCENT_FAMILIES,
@@ -531,7 +531,7 @@ function createStyles(colors: ThemeColors) {
     },
     profileStats: { marginLeft: 16, flex: 1, gap: 6 },
     displayName: {
-      fontFamily: fonts.serifSemiBold,
+      fontFamily: fonts.semiBold,
       fontSize: 28,
       letterSpacing: -0.5,
       color: colors.text,
@@ -592,7 +592,7 @@ function createStyles(colors: ThemeColors) {
       justifyContent: "center",
     },
     emptyTitle: {
-      fontFamily: fonts.serifSemiBold,
+      fontFamily: fonts.semiBold,
       fontSize: 20,
       color: colors.text,
       marginTop: 16,
@@ -645,7 +645,7 @@ function createStyles(colors: ThemeColors) {
       marginBottom: 14,
     },
     postsTitle: {
-      fontFamily: fonts.serifSemiBold,
+      fontFamily: fonts.semiBold,
       fontSize: 20,
       color: colors.text,
     },

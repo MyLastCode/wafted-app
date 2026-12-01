@@ -1,6 +1,7 @@
 import { memo } from "react";
 import { StyleSheet, View } from "react-native";
 import { AccordFamily, accordColor } from "../../constants/accords";
+import { brand } from "../../constants/theme";
 import { useTheme } from "../../context/ThemeContext";
 
 // The generic bottle that replaces the grey flask placeholder (Figma
@@ -17,7 +18,7 @@ function BottleSilhouetteBase({
 }) {
   const { theme, colors } = useTheme();
   const dark = theme === "dark";
-  const ink = dark ? "#FFFFFF" : "#0B0B0C";
+  const ink = dark ? brand.white : brand.onMint;
   const glass = dark ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.92)";
   const liquid = liquidFamily ? accordColor(liquidFamily, theme) : colors.placeholder;
 

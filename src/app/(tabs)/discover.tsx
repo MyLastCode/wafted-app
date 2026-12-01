@@ -10,11 +10,10 @@ import {
   ScrollView,
   StyleProp,
   StyleSheet,
-  Text,
-  TextInput,
   View,
   ViewStyle,
 } from "react-native";
+import { Text, TextInput } from "../../components/ui/Text";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth, db } from "../../../firebaseConfig";
 import { AnimatedPressable } from "../../components/AnimatedPressable";
@@ -772,13 +771,13 @@ function createStyles(colors: ThemeColors) {
     resultThumb: { width: 48, height: 48, borderRadius: 10 },
     section: { marginBottom: 24 },
     sectionTitle: {
-      fontFamily: fonts.serifSemiBold,
+      fontFamily: fonts.semiBold,
       fontSize: 17,
       color: colors.text,
       marginBottom: 12,
     },
     allSectionTitle: {
-      fontFamily: fonts.serifSemiBold,
+      fontFamily: fonts.semiBold,
       fontSize: 17,
       color: colors.text,
       marginBottom: 4,
@@ -802,7 +801,7 @@ function createStyles(colors: ThemeColors) {
       paddingHorizontal: 8,
     },
     cardName: {
-      fontFamily: fonts.serifSemiBold,
+      fontFamily: fonts.semiBold,
       fontSize: 13,
       color: colors.text,
       textAlign: "center",
@@ -823,7 +822,7 @@ function createStyles(colors: ThemeColors) {
     },
     rowText: { flex: 1, marginLeft: 12 },
     name: {
-      fontFamily: fonts.serifSemiBold,
+      fontFamily: fonts.semiBold,
       fontSize: 16,
       color: colors.text,
     },
@@ -867,7 +866,7 @@ function createStyles(colors: ThemeColors) {
       justifyContent: "center",
     },
     emptyTitle: {
-      fontFamily: fonts.serifSemiBold,
+      fontFamily: fonts.semiBold,
       fontSize: 20,
       color: colors.text,
       marginTop: 16,

@@ -14,9 +14,9 @@ import {
   FlatList,
   Pressable,
   StyleSheet,
-  Text,
   View,
 } from "react-native";
+import { Text } from "../../components/ui/Text";
 import { db } from "../../../firebaseConfig";
 import Avatar from "../../components/ui/Avatar";
 import { ThemeColors } from "../../constants/theme";

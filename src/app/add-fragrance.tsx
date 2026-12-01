@@ -10,9 +10,9 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from "react-native";
+import { Text } from "../components/ui/Text";
 import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
 import { auth, db } from "../../firebaseConfig";
 import Button from "../components/ui/Button";

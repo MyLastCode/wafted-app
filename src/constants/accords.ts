@@ -1,3 +1,5 @@
+import { darkColors, lightColors } from "./theme";
+
 // The v3 accord palette (Figma "Liveliness Light" / "Liveliness Dark").
 // Only for fragrance visuals: auras, accord bars, bottle liquid, diary dots,
 // the scent wheel. Never for buttons, tabs or other chrome.
@@ -42,7 +44,7 @@ const BY_KEY = new Map(ACCORD_FAMILIES.map((f) => [f.key, f]));
 
 export function accordColor(family: AccordFamily, scheme: Scheme): string {
   const f = BY_KEY.get(family);
-  if (!f) return scheme === "dark" ? "#26292B" : "#E4E8E6";
+  if (!f) return scheme === "dark" ? darkColors.placeholder : lightColors.placeholder;
   return scheme === "dark" ? f.dark : f.light;
 }
 

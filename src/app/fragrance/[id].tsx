@@ -15,9 +15,9 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from "react-native";
+import { Text } from "../../components/ui/Text";
 import { db } from "../../../firebaseConfig";
 import FragranceImage from "../../components/FragranceImage";
 import Button from "../../components/ui/Button";
@@ -287,7 +287,7 @@ function createStyles(colors: ThemeColors) {
       marginBottom: 12,
     },
     name: {
-      fontFamily: fonts.serifSemiBold,
+      fontFamily: fonts.semiBold,
       fontSize: 26,
       color: colors.text,
       textAlign: "center",
@@ -296,7 +296,7 @@ function createStyles(colors: ThemeColors) {
     owners: { fontSize: 13, color: colors.tertiaryText, marginTop: 2 },
     section: { gap: 10 },
     sectionTitle: {
-      fontFamily: fonts.serifSemiBold,
+      fontFamily: fonts.semiBold,
       fontSize: 17,
       color: colors.text,
     },

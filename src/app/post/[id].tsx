@@ -19,10 +19,9 @@ import {
   Platform,
   Pressable,
   StyleSheet,
-  Text,
-  TextInput,
   View,
 } from "react-native";
+import { Text, TextInput } from "../../components/ui/Text";
 import { auth, db } from "../../../firebaseConfig";
 import { FadeInItem } from "../../components/FadeInItem";
 import { PhotoCarousel } from "../../components/PhotoCarousel";
@@ -442,7 +441,7 @@ function createStyles(colors: ThemeColors) {
     displayName: { fontSize: 14, fontWeight: "600", color: colors.text },
     postTime: { fontSize: 12, color: colors.tertiaryText, marginTop: 1 },
     caption: {
-      fontFamily: fonts.serifSemiBold,
+      fontFamily: fonts.semiBold,
       fontSize: 16,
       color: colors.text,
       lineHeight: 22,

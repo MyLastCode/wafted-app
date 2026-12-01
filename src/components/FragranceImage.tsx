@@ -1,5 +1,6 @@
 import { Image as ExpoImage } from "expo-image";
 import { Image, ImageStyle, StyleProp } from "react-native";
+import { brand as palette } from "../constants/theme";
 import { useTheme } from "../context/ThemeContext";
 import { bottleArtFor } from "../lib/bottleArt";
 import RemoteImage from "./RemoteImage";
@@ -33,7 +34,7 @@ export default function FragranceImage({ uri, name, brand, style }: Props) {
       <ExpoImage
         source={art}
         // expo-image's style type is stricter than Image's; same shape here.
-        style={[style as object, { backgroundColor: isDark ? "#1C1E20" : "#FFFFFF" }]}
+        style={[style as object, { backgroundColor: isDark ? palette.graphite : palette.white }]}
         contentFit="contain"
         accessibilityLabel={name ?? undefined}
       />

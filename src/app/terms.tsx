@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
+import { Text } from "../components/ui/Text";
 import Button from "../components/ui/Button";
 import { useTheme } from "../context/ThemeContext";
 import { TERMS_ACCEPTED_KEY } from "./signup";

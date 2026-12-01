@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Platform, Share, StyleSheet, Text, View } from "react-native";
+import { Platform, Share, StyleSheet, View } from "react-native";
+import { Text } from "./ui/Text";
 import { BottomSheet } from "./BottomSheet";
 import { fonts } from "../constants/fonts";
 import { radii, ThemeColors } from "../constants/theme";
@@ -96,7 +97,7 @@ function createStyles(colors: ThemeColors) {
     sheet: { paddingHorizontal: 20, alignItems: "center" },
     header: { alignItems: "center", gap: 6, marginTop: 12, marginBottom: 20 },
     name: {
-      fontFamily: fonts.serifSemiBold,
+      fontFamily: fonts.semiBold,
       fontSize: 20,
       color: colors.text,
       marginTop: 4,

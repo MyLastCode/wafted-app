@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect } from "react";
-import { Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { Modal, Pressable, StyleSheet, View } from "react-native";
+import { Text } from "./ui/Text";
 import Animated, {
   Easing,
   FadeIn,
@@ -181,7 +182,7 @@ function createStyles(colors: ThemeColors) {
       marginTop: 2,
     },
     title: {
-      fontFamily: fonts.serifSemiBold,
+      fontFamily: fonts.semiBold,
       fontSize: 26,
       color: colors.text,
     },

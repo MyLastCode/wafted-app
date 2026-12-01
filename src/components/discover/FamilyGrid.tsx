@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text } from "../ui/Text";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { ACCORD_FAMILIES } from "../../constants/accords";
 import { radii } from "../../constants/theme";

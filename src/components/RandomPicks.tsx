@@ -1,7 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Text } from "./ui/Text";
 import Animated, { FadeInRight } from "react-native-reanimated";
 import { fonts } from "../constants/fonts";
 import { radii } from "../constants/theme";
@@ -146,7 +147,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginBottom: 12,
   },
-  title: { fontFamily: fonts.serifSemiBold, fontSize: 17 },
+  title: { fontFamily: fonts.semiBold, fontSize: 17 },
   shuffle: {
     flexDirection: "row",
     alignItems: "center",

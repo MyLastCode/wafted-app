@@ -4,11 +4,10 @@ import {
   ActivityIndicator,
   FlatList,
   StyleSheet,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
+import { Text, TextInput } from "../components/ui/Text";
 import FragranceImage from "../components/FragranceImage";
 import { RandomPicks } from "../components/RandomPicks";
 import { SuggestedFragrances } from "../components/SuggestedFragrances";

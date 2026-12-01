@@ -1,5 +1,6 @@
 import { useEffect } from "react";
-import { Modal, Pressable, StyleSheet, Text, useWindowDimensions } from "react-native";
+import { Modal, Pressable, StyleSheet, useWindowDimensions } from "react-native";
+import { Text } from "../ui/Text";
 import Animated, {
   useAnimatedStyle,
   useReducedMotion,

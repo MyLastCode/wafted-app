@@ -1,5 +1,6 @@
 import { ReactNode, useEffect, useState } from "react";
-import { LayoutChangeEvent, Pressable, StyleSheet, Text, View } from "react-native";
+import { LayoutChangeEvent, Pressable, StyleSheet, View } from "react-native";
+import { Text } from "../ui/Text";
 import Animated, {
   useAnimatedStyle,
   useReducedMotion,
@@ -45,7 +46,10 @@ export function SegmentedControl<T extends string>({
 
   return (
     <View
-      style={[styles.track, { backgroundColor: colors.placeholder }]}
+      style={[
+        styles.track,
+        { backgroundColor: theme === "dark" ? colors.card : colors.placeholder },
+      ]}
       onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}
       accessibilityRole="tablist"
     >
@@ -55,7 +59,7 @@ export function SegmentedControl<T extends string>({
             styles.thumb,
             {
               width: segmentW,
-              backgroundColor: theme === "dark" ? "#3A3E41" : colors.card,
+              backgroundColor: theme === "dark" ? colors.cardRaised : colors.background,
             },
             thumbStyle,
           ]}

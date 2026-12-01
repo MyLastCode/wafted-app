@@ -6,9 +6,9 @@ import {
   Pressable,
   RefreshControl,
   StyleSheet,
-  Text,
   View,
 } from "react-native";
+import { Text } from "../../components/ui/Text";
 import { auth } from "../../../firebaseConfig";
 import { AnimatedPressable } from "../../components/AnimatedPressable";
 import { FadeInItem } from "../../components/FadeInItem";
@@ -377,7 +377,7 @@ function styles(colors: ThemeColors) {
     commentButton: { flexDirection: "row", alignItems: "center", gap: 6 },
     actionText: { fontSize: 14, fontWeight: "500", color: colors.text },
     caption: {
-      fontFamily: fonts.serifSemiBold,
+      fontFamily: fonts.semiBold,
       fontSize: 16,
       color: colors.text,
       lineHeight: 22,
@@ -403,7 +403,7 @@ function styles(colors: ThemeColors) {
       justifyContent: "center",
     },
     emptyTitle: {
-      fontFamily: fonts.serifSemiBold,
+      fontFamily: fonts.semiBold,
       fontSize: 20,
       color: colors.text,
       marginTop: 16,

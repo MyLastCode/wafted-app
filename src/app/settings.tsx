@@ -7,9 +7,9 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from "react-native";
+import { Text } from "../components/ui/Text";
 import { Toggle } from "../components/liveliness/Toggle";
 import Button from "../components/ui/Button";
 import { radii } from "../constants/theme";

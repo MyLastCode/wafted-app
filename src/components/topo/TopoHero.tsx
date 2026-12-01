@@ -1,6 +1,7 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useState } from "react";
-import { StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
+import { Text } from "../ui/Text";
 import Animated, { FadeInDown, FadeOutUp, useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { fonts } from "../../constants/fonts";
@@ -91,7 +92,7 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     color: WHITE,
-    fontFamily: fonts.serifSemiBold,
+    fontFamily: fonts.semiBold,
     fontSize: 36,
     lineHeight: 44,
   },

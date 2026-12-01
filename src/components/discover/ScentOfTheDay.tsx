@@ -1,7 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useMemo } from "react";
-import { StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
+import { Text } from "../ui/Text";
 import Animated, { FadeInDown } from "react-native-reanimated";
 import { fonts } from "../../constants/fonts";
 import { radii } from "../../constants/theme";
@@ -107,7 +108,7 @@ const styles = StyleSheet.create({
   badgeText: { fontSize: 12, fontWeight: "700" },
   body: { padding: 16, gap: 2 },
   date: { fontSize: 12, fontWeight: "600", textTransform: "uppercase", letterSpacing: 0.6 },
-  name: { fontFamily: fonts.serifSemiBold, fontSize: 22, marginTop: 2 },
+  name: { fontFamily: fonts.semiBold, fontSize: 22, marginTop: 2 },
   brand: { fontSize: 14 },
   bars: { gap: 10, marginTop: 14 },
   actions: { flexDirection: "row", gap: 10, marginTop: 16 },

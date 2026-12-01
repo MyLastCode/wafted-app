@@ -6,14 +6,15 @@ import {
   Animated,
   Pressable,
   StyleSheet,
-  Text,
   View,
 } from "react-native";
+import { Text } from "../../components/ui/Text";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { auth } from "../../../firebaseConfig";
 import FragranceImage from "../../components/FragranceImage";
 import Avatar from "../../components/ui/Avatar";
 import { fonts } from "../../constants/fonts";
+import { brand } from "../../constants/theme";
 import { useContentMenu } from "../../hooks/useContentMenu";
 import { openProfile } from "../../lib/navigation";
 import {
@@ -24,7 +25,7 @@ import {
 } from "../../lib/stories";
 
 const STORY_MS = 5000;
-const ACCENT = "#2BC48A"; // dark-theme accent; the viewer is always dark
+const ACCENT = brand.mist; // small accent text on dark; the viewer is always dark
 
 type Position = { group: number; story: number };
 
@@ -198,7 +199,7 @@ export default function StoryViewerScreen() {
           <Text style={styles.time}>{timeAgo(story.createdAt)}</Text>
         </Pressable>
         <Pressable onPress={openMenu} hitSlop={10} accessibilityLabel="More options">
-          <Ionicons name="ellipsis-horizontal" size={22} color="#F6F0E8" />
+          <Ionicons name="ellipsis-horizontal" size={22} color={brand.white} />
         </Pressable>
         <Pressable
           onPress={() => router.back()}
@@ -206,7 +207,7 @@ export default function StoryViewerScreen() {
           accessibilityLabel="Close"
           style={{ marginLeft: 16 }}
         >
-          <Ionicons name="close" size={26} color="#F6F0E8" />
+          <Ionicons name="close" size={26} color={brand.white} />
         </Pressable>
       </View>
 
@@ -249,7 +250,7 @@ export default function StoryViewerScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: "#0F0C0A" },
+  screen: { flex: 1, backgroundColor: brand.black },
   centered: { alignItems: "center", justifyContent: "center" },
   bars: { flexDirection: "row", gap: 4, paddingHorizontal: 10 },
   barTrack: {
@@ -259,7 +260,7 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.3)",
     overflow: "hidden",
   },
-  barFill: { height: 3, backgroundColor: "#FFFFFF" },
+  barFill: { height: 3, backgroundColor: brand.white },
   header: {
     flexDirection: "row",
     alignItems: "center",
@@ -267,8 +268,8 @@ const styles = StyleSheet.create({
     paddingTop: 12,
   },
   author: { flex: 1, flexDirection: "row", alignItems: "center", gap: 10 },
-  authorName: { color: "#F6F0E8", fontSize: 15, fontWeight: "600", flexShrink: 1 },
-  time: { color: "#B9AEA2", fontSize: 13 },
+  authorName: { color: brand.white, fontSize: 15, fontWeight: "600", flexShrink: 1 },
+  time: { color: brand.textMuted, fontSize: 13 },
   body: { flex: 1 },
   content: {
     flex: 1,
@@ -286,14 +287,14 @@ const styles = StyleSheet.create({
     marginBottom: 8,
   },
   fragranceName: {
-    fontFamily: fonts.serifSemiBold,
-    color: "#F6F0E8",
+    fontFamily: fonts.semiBold,
+    color: brand.white,
     fontSize: 28,
     textAlign: "center",
   },
-  brand: { color: "#B9AEA2", fontSize: 16, marginTop: 4, textAlign: "center" },
+  brand: { color: brand.textMuted, fontSize: 16, marginTop: 4, textAlign: "center" },
   note: {
-    color: "#F6F0E8",
+    color: brand.white,
     fontSize: 16,
     lineHeight: 23,
     marginTop: 18,

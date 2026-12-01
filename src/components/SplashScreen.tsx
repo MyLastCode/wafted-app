@@ -1,5 +1,6 @@
 import { Image } from "expo-image";
-import { StyleSheet, Text } from "react-native";
+import { StyleSheet } from "react-native";
+import { Text } from "./ui/Text";
 import Animated, { FadeOut } from "react-native-reanimated";
 import { fonts } from "../constants/fonts";
 
@@ -30,7 +31,7 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   logo: { width: 104, height: 104 },
-  title: { fontFamily: fonts.serifSemiBold, fontSize: 30, color: "#FFFFFF" },
+  title: { fontFamily: fonts.semiBold, fontSize: 30, color: "#FFFFFF" },
   tagline: {
     fontFamily: fonts.regular,
     fontSize: 14,

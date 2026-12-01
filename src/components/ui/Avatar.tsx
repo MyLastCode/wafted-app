@@ -1,5 +1,5 @@
 import { LinearGradient } from "expo-linear-gradient";
-import { Text } from "react-native";
+import { Text } from "./Text";
 import RemoteImage from "../RemoteImage";
 import { gradientFor } from "../../constants/theme";
 

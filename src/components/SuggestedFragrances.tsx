@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Text } from "./ui/Text";
 import Animated, { FadeInRight } from "react-native-reanimated";
 import { AccordFamily } from "../constants/accords";
 import { fonts } from "../constants/fonts";
@@ -114,7 +115,7 @@ export function SuggestedFragrances({
 }
 
 const styles = StyleSheet.create({
-  title: { fontFamily: fonts.serifSemiBold, fontSize: 17, marginBottom: 12 },
+  title: { fontFamily: fonts.semiBold, fontSize: 17, marginBottom: 12 },
   row: { gap: 10 },
   center: { alignSelf: "center" },
 });

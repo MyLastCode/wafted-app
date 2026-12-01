@@ -1,6 +1,7 @@
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, FlatList, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, FlatList, StyleSheet, View } from "react-native";
+import { Text } from "../../components/ui/Text";
 import { BottleCard } from "../../components/liveliness/BottleCard";
 import { ACCORD_FAMILIES, AccordFamily } from "../../constants/accords";
 import { useTheme } from "../../context/ThemeContext";

@@ -1,6 +1,7 @@
 import { Feather } from "@expo/vector-icons";
 import { createContext, ReactNode, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { AppState, Pressable, StyleSheet, Text, View } from "react-native";
+import { AppState, Pressable, StyleSheet, View } from "react-native";
+import { Text } from "./ui/Text";
 import Animated, {
   cancelAnimation,
   Easing,
@@ -14,7 +15,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { motion } from "../constants/motion";
-import { radii } from "../constants/theme";
+import { brand, radii } from "../constants/theme";
 import { useTheme } from "../context/ThemeContext";
 
 // "Deleted · Undo" instead of "Are you sure? This can't be undone."
@@ -42,6 +43,7 @@ type UndoContextValue = {
   showUndo: (options: UndoOptions) => void;
   // `detail` follows the bold message after a dot, e.g. "24 fragrances".
   showSuccess: (message: string, detail?: string) => void;
+  showError: (message: string) => void;
   hiddenIds: ReadonlySet<string>;
 };
 
@@ -60,6 +62,14 @@ export function useSuccessToast() {
   return ctx.showSuccess;
 }
 
+// Same toast with a red alert icon, for things that went wrong in the
+// background (e.g. a saved session that couldn't be restored).
+export function useErrorToast() {
+  const ctx = useContext(UndoContext);
+  if (!ctx) throw new Error("useErrorToast must be used inside UndoToastProvider");
+  return ctx.showError;
+}
+
 export function useHiddenIds() {
   return useContext(UndoContext)?.hiddenIds ?? EMPTY;
 }
@@ -67,13 +77,14 @@ export function useHiddenIds() {
 const EMPTY: ReadonlySet<string> = new Set();
 const DEFAULT_DURATION = 5000;
 const SUCCESS_DURATION = 2500;
+const ERROR_DURATION = 4500;
 
 // Figma Toast: a dark surface in both themes (near-black in light mode,
 // the dark card colour in dark mode), white text, mint accent.
 function inverted(theme: "light" | "dark") {
   return theme === "dark"
-    ? { bg: "#1C1E20", fg: "#FFFFFF", muted: "#B3B8BA", accent: "#2BC48A" }
-    : { bg: "#0B0B0C", fg: "#FFFFFF", muted: "#FFFFFF", accent: "#1FA874" };
+    ? { bg: brand.graphiteRaised, fg: brand.white, muted: brand.textMuted, accent: brand.mist }
+    : { bg: brand.onMint, fg: brand.white, muted: brand.textMuted, accent: brand.mist };
 }
 
 export function UndoToastProvider({ children }: { children: ReactNode }) {
@@ -83,6 +94,7 @@ export function UndoToastProvider({ children }: { children: ReactNode }) {
     key: number;
     message: string;
     detail?: string;
+    tone: "success" | "error";
   } | null>(null);
   const successTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingRef = useRef<Pending | null>(null);
@@ -128,14 +140,23 @@ export function UndoToastProvider({ children }: { children: ReactNode }) {
     [commit],
   );
 
-  const showSuccess = useCallback((message: string, detail?: string) => {
-    if (successTimer.current) clearTimeout(successTimer.current);
-    const key = ++keyRef.current;
-    setSuccess({ key, message, detail });
-    successTimer.current = setTimeout(() => {
-      setSuccess((s) => (s?.key === key ? null : s));
-    }, SUCCESS_DURATION);
-  }, []);
+  const showNotice = useCallback(
+    (tone: "success" | "error", message: string, detail?: string) => {
+      if (successTimer.current) clearTimeout(successTimer.current);
+      const key = ++keyRef.current;
+      setSuccess({ key, message, detail, tone });
+      successTimer.current = setTimeout(
+        () => setSuccess((s) => (s?.key === key ? null : s)),
+        tone === "error" ? ERROR_DURATION : SUCCESS_DURATION,
+      );
+    },
+    [],
+  );
+  const showSuccess = useCallback(
+    (message: string, detail?: string) => showNotice("success", message, detail),
+    [showNotice],
+  );
+  const showError = useCallback((message: string) => showNotice("error", message), [showNotice]);
 
   const undo = useCallback(() => {
     const pending = pendingRef.current;
@@ -157,10 +178,15 @@ export function UndoToastProvider({ children }: { children: ReactNode }) {
   }, [commit]);
 
   return (
-    <UndoContext.Provider value={{ showUndo, showSuccess, hiddenIds }}>
+    <UndoContext.Provider value={{ showUndo, showSuccess, showError, hiddenIds }}>
       {children}
       {success && !current ? (
-        <SuccessToast key={success.key} message={success.message} detail={success.detail} />
+        <SuccessToast
+          key={success.key}
+          message={success.message}
+          detail={success.detail}
+          tone={success.tone}
+        />
       ) : null}
       {current ? (
         <Toast
@@ -174,7 +200,15 @@ export function UndoToastProvider({ children }: { children: ReactNode }) {
   );
 }
 
-function SuccessToast({ message, detail }: { message: string; detail?: string }) {
+function SuccessToast({
+  message,
+  detail,
+  tone,
+}: {
+  message: string;
+  detail?: string;
+  tone: "success" | "error";
+}) {
   const { theme } = useTheme();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReducedMotion();
@@ -197,8 +231,10 @@ function SuccessToast({ message, detail }: { message: string; detail?: string })
         accessibilityRole="alert"
         accessibilityLiveRegion="polite"
       >
-        <View style={[styles.check, { backgroundColor: accent }]}>
-          <Feather name="check" size={14} color="#0B0B0C" />
+        <View
+          style={[styles.check, { backgroundColor: tone === "error" ? brand.error : accent }]}
+        >
+          <Feather name={tone === "error" ? "alert-circle" : "check"} size={14} color={brand.onMint} />
         </View>
         <Text style={[styles.message, styles.successText, { color: fg }]} numberOfLines={2}>
           {message}

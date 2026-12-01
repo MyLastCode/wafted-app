@@ -3,9 +3,9 @@ import {
   ActivityIndicator,
   FlatList,
   StyleSheet,
-  Text,
   View,
 } from "react-native";
+import { Text } from "../components/ui/Text";
 import Avatar from "../components/ui/Avatar";
 import Button from "../components/ui/Button";
 import { ThemeColors } from "../constants/theme";

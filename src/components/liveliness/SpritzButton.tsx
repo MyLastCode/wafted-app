@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { HostInstance, Pressable, StyleSheet, Text, View } from "react-native";
+import { HostInstance, Pressable, StyleSheet, View } from "react-native";
+import { AnimatedText, Text } from "../ui/Text";
 import Animated, {
   useAnimatedStyle,
   useReducedMotion,
@@ -101,9 +102,9 @@ export function SpritzButton({
             <AtomizerIcon color={color} size={26} />
           )}
         </View>
-        <Animated.Text style={[styles.count, { color }, countStyle]}>
+        <AnimatedText style={[styles.count, { color }, countStyle]}>
           {count > 0 ? String(count) : "Spritz"}
-        </Animated.Text>
+        </AnimatedText>
       </Pressable>
       <QuickReactTray
         anchor={anchor}
