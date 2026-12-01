@@ -26,6 +26,7 @@ import { SegmentedControl } from "../../components/liveliness/SegmentedControl";
 import { Signature4 } from "../../components/liveliness/Signature4";
 import MyPostRow from "../../components/MyPostRow";
 import { MilestoneCelebration } from "../../components/MilestoneCelebration";
+import { YearInScentBanner } from "../../components/YearInScentBanner";
 import { waitForAddReward } from "../../components/liveliness/AddReward";
 import { ProfileStats } from "../../components/ProfileStats";
 import {
@@ -353,6 +354,8 @@ export default function CollectionScreen() {
                 </Pressable>
               </Animated.View>
             ) : null}
+
+            <YearInScentBanner fragrances={shownFragrances} />
 
             {/* The Shelf is the show-off view: just the bottles. */}
             {view === "grid" ? (
