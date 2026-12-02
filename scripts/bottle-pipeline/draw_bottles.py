@@ -213,7 +213,15 @@ class Manifest:
             self.path.parent.mkdir(parents=True, exist_ok=True)
             tmp = self.path.with_suffix(".tmp")
             tmp.write_text(json.dumps(list(self.entries.values()), indent=1), encoding="utf-8")
-            tmp.replace(self.path)
+            # Windows can briefly lock the file (antivirus, indexing): retry a few times.
+            for attempt in range(10):
+                try:
+                    tmp.replace(self.path)
+                    break
+                except PermissionError:
+                    if attempt == 9:
+                        raise
+                    time.sleep(0.2)
 
 
 # ---------- reference photos ----------
