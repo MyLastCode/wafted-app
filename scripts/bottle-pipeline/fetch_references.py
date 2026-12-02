@@ -16,6 +16,7 @@ import json
 import sys
 import urllib.request
 from pathlib import Path
+from urllib.parse import urlparse
 
 from PIL import Image
 
@@ -43,7 +44,11 @@ def fetch(url: str, page: str) -> bytes:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("handover", type=Path)
+    ap.add_argument("--skip-host", action="append", default=["fimgs.net"],
+                    help="image hosts not to download from (default: fimgs.net, Fragrantica's "
+                         "image server, whose terms don't allow automated downloads)")
     args = ap.parse_args()
+    skip = set(args.skip_host)
 
     items = json.loads(args.handover.read_text(encoding="utf-8"))
     REFERENCES.mkdir(parents=True, exist_ok=True)
@@ -58,6 +63,8 @@ def main() -> None:
             url, page = img.get("url", ""), img.get("page", "")
             if not url.startswith(("http://", "https://")):
                 print(f"  {key}: skipped a non-web URL")
+                continue
+            if urlparse(url).netloc in skip:
                 continue
             try:
                 data = fetch(url, page)
