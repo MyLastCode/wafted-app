@@ -1,0 +1,50 @@
+[   33010ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:8082/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.asyncRoutes=true&transform.routerRoot=src%2Fapp&transform.reactCompiler=true:70918
+[   43725ms] [WARNING] The navigator at "./(tabs)/_layout.tsx" sets the anchor "feed", but its `backBehavior` is "firstRoute". Non-stack navigators go back to the anchor only when `backBehavior` is "initialRoute". Set `backBehavior` to "initialRoute", or remove the anchor. @ http://localhost:8082/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.asyncRoutes=true&transform.routerRoot=src%2Fapp&transform.reactCompiler=true:70918
+[   51001ms] [VERBOSE] [DOM] Password field is not contained in a form: (More info: https://goo.gl/9p2vKq) %o @ http://localhost:8082/login:1
+[   61676ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:8082/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.asyncRoutes=true&transform.routerRoot=src%2Fapp&transform.reactCompiler=true:70918
+[   62821ms] [WARNING] The navigator at "./(tabs)/_layout.tsx" sets the anchor "feed", but its `backBehavior` is "firstRoute". Non-stack navigators go back to the anchor only when `backBehavior` is "initialRoute". Set `backBehavior` to "initialRoute", or remove the anchor. @ http://localhost:8082/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.asyncRoutes=true&transform.routerRoot=src%2Fapp&transform.reactCompiler=true:70918
+[   64219ms] [WARNING] Animated: `useNativeDriver` is not supported because the native animated module is missing. Falling back to JS-based animation. To resolve this, add `RCTAnimation` module to this app, or remove `useNativeDriver`. Make sure to run `bundle exec pod install` first. Read more about autolinking: https://github.com/react-native-community/cli/blob/master/docs/autolinking.md @ http://localhost:8082/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.asyncRoutes=true&transform.routerRoot=src%2Fapp&transform.reactCompiler=true:70918
+[   64228ms] [VERBOSE] [DOM] Password field is not contained in a form: (More info: https://goo.gl/9p2vKq) %o @ http://localhost:8082/login:1
+[   76668ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:8082/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.asyncRoutes=true&transform.routerRoot=src%2Fapp&transform.reactCompiler=true:70918
+[   77755ms] [WARNING] The navigator at "./(tabs)/_layout.tsx" sets the anchor "feed", but its `backBehavior` is "firstRoute". Non-stack navigators go back to the anchor only when `backBehavior` is "initialRoute". Set `backBehavior` to "initialRoute", or remove the anchor. @ http://localhost:8082/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.asyncRoutes=true&transform.routerRoot=src%2Fapp&transform.reactCompiler=true:70918
+[   78630ms] [WARNING] Animated: `useNativeDriver` is not supported because the native animated module is missing. Falling back to JS-based animation. To resolve this, add `RCTAnimation` module to this app, or remove `useNativeDriver`. Make sure to run `bundle exec pod install` first. Read more about autolinking: https://github.com/react-native-community/cli/blob/master/docs/autolinking.md @ http://localhost:8082/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.asyncRoutes=true&transform.routerRoot=src%2Fapp&transform.reactCompiler=true:70918
+[  303504ms] Metro has encountered an error: EMFILE: too many open files, open 'C:\Users\tyler\AppData\Local\Temp\metro-cache\56\e0f7c1296cd32acdd9b91bdd0a85d59c0c222560aa80c6565926946620518c392c49f1.mp': node:internal/fs/promises (1345:25)
+
+
+[  304952ms] Metro has encountered an error: EMFILE: too many open files, open 'C:\Users\tyler\AppData\Local\Temp\metro-cache\56\e0f7c1296cd32acdd9b91bdd0a85d59c0c222560aa80c6565926946620518c392c49f1.mp': node:internal/fs/promises (1345:25)
+
+
+[  387242ms] Metro has encountered an error: EMFILE: too many open files, open 'C:\Users\tyler\AppData\Local\Temp\metro-cache\56\e0f7c1296cd32acdd9b91bdd0a85d59c0c222560aa80c6565926946620518c392c49f1.mp': node:internal/fs/promises (1345:25)
+
+
+[  390301ms] Metro has encountered an error: EMFILE: too many open files, open 'C:\Users\tyler\AppData\Local\Temp\metro-cache\56\e0f7c1296cd32acdd9b91bdd0a85d59c0c222560aa80c6565926946620518c392c49f1.mp': node:internal/fs/promises (1345:25)
+
+
+[  392926ms] Metro has encountered an error: EMFILE: too many open files, open 'C:\Users\tyler\AppData\Local\Temp\metro-cache\31\f28d687e7a839dca98f96bdbd1c01fa49978707668089898cc71ecff8ed9edf1ef3169.mp': node:internal/fs/promises (1345:25)
+
+
+[  403945ms] Metro has encountered an error: EMFILE: too many open files, open 'C:\Users\tyler\AppData\Local\Temp\metro-cache\56\e0f7c1296cd32acdd9b91bdd0a85d59c0c222560aa80c6565926946620518c392c49f1.mp': node:internal/fs/promises (1345:25)
+
+
+[  408122ms] [ERROR] Failed to load resource: net::ERR_QUIC_PROTOCOL_ERROR.QUIC_NETWORK_IDLE_TIMEOUT @ https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel?gsessionid=xMVt8Jt_OwW-ZClxWcXOeTAAZcCS0qbs-GIy-mkSh1tOAK-cuIhWuQ&VER=8&database=projects%2Ffragrance-app-cf526%2Fdatabases%2F(default)&RID=rpc&SID=8oBt69Tzq05SDK-rl7k8_Q&AID=0&CI=0&TYPE=xmlhttp&zx=vneap2f6uv2a&t=1:1
+[  408179ms] Metro has encountered an error: EMFILE: too many open files, open 'C:\Users\tyler\AppData\Local\Temp\metro-cache\56\e0f7c1296cd32acdd9b91bdd0a85d59c0c222560aa80c6565926946620518c392c49f1.mp': node:internal/fs/promises (1345:25)
+
+
+[  411188ms] Metro has encountered an error: EMFILE: too many open files, open 'C:\Users\tyler\AppData\Local\Temp\metro-cache\a6\0327620b1dcb78a42891f90b5723458d7bd43ee47d28ddd48995d5746e570e3d3ac684.mp': node:internal/fs/promises (1345:25)
+
+
+[  462639ms] [WARNING] Disconnected from Metro (1006)
+To reconnect:
+- Ensure that Metro is running and available on the same network
+- Reload this app (will trigger further help if Metro cannot be connected to) @ http://localhost:8082/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.asyncRoutes=true&transform.routerRoot=src%2Fapp&transform.reactCompiler=true:70918
+[  488213ms] [INFO] %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold @ http://localhost:8082/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.asyncRoutes=true&transform.routerRoot=src%2Fapp&transform.reactCompiler=true:79726
+[  490404ms] [WARNING] The navigator at "./(tabs)/_layout.tsx" sets the anchor "feed", but its `backBehavior` is "firstRoute". Non-stack navigators go back to the anchor only when `backBehavior` is "initialRoute". Set `backBehavior` to "initialRoute", or remove the anchor. @ http://localhost:8082/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.asyncRoutes=true&transform.routerRoot=src%2Fapp&transform.reactCompiler=true:79726
+[  492181ms] [WARNING] Animated: `useNativeDriver` is not supported because the native animated module is missing. Falling back to JS-based animation. To resolve this, add `RCTAnimation` module to this app, or remove `useNativeDriver`. Make sure to run `bundle exec pod install` first. Read more about autolinking: https://github.com/react-native-community/cli/blob/master/docs/autolinking.md @ http://localhost:8082/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.asyncRoutes=true&transform.routerRoot=src%2Fapp&transform.reactCompiler=true:79726
+[  638413ms] [ERROR] Failed to load resource: net::ERR_QUIC_PROTOCOL_ERROR.QUIC_NETWORK_IDLE_TIMEOUT @ https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel?gsessionid=GezMcNADVs7dWQ0c1nhmWswPY3bCuoPXJhPik77O-5XjCY9mWJhnEg&VER=8&database=projects%2Ffragrance-app-cf526%2Fdatabases%2F(default)&RID=rpc&SID=Cj_QKMDZWeR9XNXapCs2oA&AID=0&CI=0&TYPE=xmlhttp&zx=2adfqx93xzy4&t=1:1
+[  838016ms] [ERROR] Failed to load resource: net::ERR_QUIC_PROTOCOL_ERROR.QUIC_NETWORK_IDLE_TIMEOUT @ https://firestore.googleapis.com/google.firestore.v1.Firestore/Listen/channel?gsessionid=xfLKs9NExZOAo4IBfBsU0R9gOFUwwsOGT2zkI_mpBzd5wUdiPbyaPQ&VER=8&database=projects%2Ffragrance-app-cf526%2Fdatabases%2F(default)&RID=rpc&SID=hD2zehBX-h9YILKpvWOkwA&AID=0&CI=0&TYPE=xmlhttp&zx=rm0yrmgfj19w&t=1:1
+[ 8513047ms] [WARNING] Disconnected from Metro (1006)
+To reconnect:
+- Ensure that Metro is running and available on the same network
+- Reload this app (will trigger further help if Metro cannot be connected to) @ http://localhost:8082/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.asyncRoutes=true&transform.routerRoot=src%2Fapp&transform.reactCompiler=true:79726
+[ 8513437ms] [ERROR] Failed to load resource: net::ERR_NETWORK_CHANGED @ https://securetoken.googleapis.com/v1/token?key=AIzaSyDsnEE87bqR4Kx6kLKA_u5JPLLVg24YKC8:1
+[26583170ms] [ERROR] Failed to load resource: net::ERR_NETWORK_CHANGED @ https://securetoken.googleapis.com/v1/token?key=AIzaSyDsnEE87bqR4Kx6kLKA_u5JPLLVg24YKC8:1

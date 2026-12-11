@@ -20,10 +20,14 @@ export type Fragrance = {
 
 export type Profile = {
   displayName: string;
+  // Unique @handle (see lib/username.ts); older accounts may not have one yet.
+  username: string | null;
   bio: string;
   photoURL: string | null;
   followerCount: number;
   followingCount: number;
+  // Up to four of their fragrance ids, in order (v3 "Signature 4").
+  signature4: string[];
 };
 
 export type CollectionData = {
@@ -64,12 +68,14 @@ export async function fetchCollection(): Promise<CollectionData | null> {
     })) as Fragrance[],
     profile: {
       displayName: data.displayName || "",
+      username: typeof data.username === "string" ? data.username : null,
       bio: data.bio || "",
       photoURL: data.photoURL || null,
       // `??` (nullish coalescing) only falls back when the field is missing,
       // so a real count of 0 is kept. Older user docs may not have these yet.
       followerCount: data.followerCount ?? 0,
       followingCount: data.followingCount ?? 0,
+      signature4: Array.isArray(data.signature4) ? data.signature4.slice(0, 4) : [],
     },
   };
   cachedUid = user.uid;

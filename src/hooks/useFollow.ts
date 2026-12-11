@@ -1,6 +1,12 @@
-import { doc, getDoc, increment, writeBatch } from "firebase/firestore";
-import { useEffect, useState } from "react";
+import { doc, increment, writeBatch } from "firebase/firestore";
+import { useEffect, useRef, useState } from "react";
 import { auth, db } from "../../firebaseConfig";
+import {
+  cancelFollowRequest,
+  FollowState,
+  loadFollowState,
+  sendFollowRequest,
+} from "../lib/privacy";
 
 // Deterministic doc ID means "already following?" is a single getDoc instead
 // of a query, and prevents duplicate follow docs for the same pair.
@@ -8,69 +14,100 @@ function followId(followerId: string, followingId: string) {
   return `${followerId}_${followingId}`;
 }
 
-export function useFollow(targetUserId: string | null) {
-  const [isFollowing, setIsFollowing] = useState(false);
+// Follow state with someone: "following", "requested" (waiting on a private
+// account to approve) or "none". `targetPrivate` decides whether tapping
+// Follow follows straight away or sends a request.
+export function useFollow(targetUserId: string | null, targetPrivate = false) {
+  const [state, setState] = useState<FollowState>("none");
   const [loading, setLoading] = useState(true);
-  const [busy, setBusy] = useState(false);
+  // One write at a time, so rapid taps can't double-count.
+  const inFlight = useRef(false);
 
   const currentUser = auth.currentUser;
 
   useEffect(() => {
+    let cancelled = false;
     const check = async () => {
       if (!currentUser || !targetUserId || currentUser.uid === targetUserId) {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
         return;
       }
-      setLoading(true);
-      const snap = await getDoc(
-        doc(db, "follows", followId(currentUser.uid, targetUserId)),
-      );
-      setIsFollowing(snap.exists());
-      setLoading(false);
+      try {
+        const next = await loadFollowState(targetUserId);
+        if (!cancelled) setState(next);
+      } catch (error) {
+        console.error("Error checking follow:", error);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
     };
     check();
+    return () => {
+      cancelled = true;
+    };
   }, [targetUserId, currentUser?.uid]);
 
-  const toggleFollow = async () => {
-    if (!currentUser || !targetUserId || busy) return;
-    setBusy(true);
-
-    const followRef = doc(
-      db,
-      "follows",
-      followId(currentUser.uid, targetUserId),
-    );
-    const meRef = doc(db, "users", currentUser.uid);
-    const themRef = doc(db, "users", targetUserId);
+  // Optimistic: the button changes the moment it's tapped and the write runs
+  // in the background. If it fails, it changes back. Taps while a write is
+  // still running are ignored. The result says what happened so callers can
+  // adjust (and roll back) a follower count: only real follows/unfollows
+  // move it, requests don't.
+  const toggleFollow = async (): Promise<
+    "followed" | "unfollowed" | "requested" | "cancelled" | "failed" | "ignored"
+  > => {
+    if (!currentUser || !targetUserId || inFlight.current) return "ignored";
+    inFlight.current = true;
+    const before = state;
 
     try {
-      if (isFollowing) {
-        const batch = writeBatch(db);
-        batch.delete(followRef);
-        batch.set(meRef, { followingCount: increment(-1) }, { merge: true });
-        batch.set(themRef, { followerCount: increment(-1) }, { merge: true });
-        await batch.commit();
-        setIsFollowing(false);
+      if (before === "requested") {
+        setState("none");
+        await cancelFollowRequest(targetUserId);
+        return "cancelled";
+      }
+      if (before === "none" && targetPrivate) {
+        setState("requested");
+        await sendFollowRequest(targetUserId);
+        return "requested";
+      }
+
+      const following = before === "following";
+      setState(following ? "none" : "following");
+      const delta = following ? -1 : 1;
+      const batch = writeBatch(db);
+      const ref = doc(db, "follows", followId(currentUser.uid, targetUserId));
+      if (following) {
+        batch.delete(ref);
       } else {
-        const batch = writeBatch(db);
-        batch.set(followRef, {
+        batch.set(ref, {
           followerId: currentUser.uid,
           followingId: targetUserId,
           createdAt: new Date(),
         });
-        batch.set(meRef, { followingCount: increment(1) }, { merge: true });
-        batch.set(themRef, { followerCount: increment(1) }, { merge: true });
-        await batch.commit();
-        setIsFollowing(true);
       }
+      batch.set(doc(db, "users", currentUser.uid), { followingCount: increment(delta) }, { merge: true });
+      batch.set(doc(db, "users", targetUserId), { followerCount: increment(delta) }, { merge: true });
+      await batch.commit();
+      return following ? "unfollowed" : "followed";
     } catch (error) {
-      console.error("Error toggling follow:", error);
+      console.error("Error changing follow:", error);
+      setState(before);
+      return "failed";
     } finally {
-      setBusy(false);
+      inFlight.current = false;
     }
   };
 
-  return { isFollowing, loading, busy, toggleFollow };
+  // True while a follow/unfollow is still saving (taps are ignored then).
+  const isSaving = () => inFlight.current;
+
+  return {
+    state,
+    isFollowing: state === "following",
+    loading,
+    toggleFollow,
+    isSaving,
+  };
 }
 
 // Convenience for one-off unfollow from a followers/following list, where

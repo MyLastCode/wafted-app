@@ -1,34 +1,28 @@
 import { useRouter } from "expo-router";
-import { collection, getDocs, query, where } from "firebase/firestore";
-import { useEffect, useMemo, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
   StyleSheet,
-  Text,
-  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
-import { db } from "../../firebaseConfig";
+import { Text, TextInput } from "../components/ui/Text";
+import FragranceImage from "../components/FragranceImage";
+import { RandomPicks } from "../components/RandomPicks";
+import { SuggestedFragrances } from "../components/SuggestedFragrances";
 import { ThemeColors } from "../constants/theme";
 import { useTheme } from "../context/ThemeContext";
+import {
+  IndexedEntry,
+  loadCatalog,
+  searchCatalog,
+} from "../services/catalogCache";
 
-type CatalogFragrance = {
-  id: string;
-  name: string;
-  brand: string;
-  year: number | null;
-  gender: string | null;
-  notesTop: string[];
-  notesMiddle: string[];
-  notesBase: string[];
-  accords: string[];
-};
+type CatalogFragrance = IndexedEntry;
 
-// How many matching results to render at once. The full catalog can still be
-// searched — this just keeps the list snappy by not rendering thousands of
-// rows when the search is broad.
+// How many matching results to render at once. The full catalog is still
+// searched; this just keeps the list snappy for broad searches.
 const MAX_RESULTS_SHOWN = 50;
 
 export default function CatalogSearchScreen() {
@@ -37,63 +31,41 @@ export default function CatalogSearchScreen() {
   const [error, setError] = useState<string | null>(null);
   const [catalog, setCatalog] = useState<CatalogFragrance[]>([]);
   const [searchText, setSearchText] = useState("");
+  // useDeferredValue lets the text box update immediately while the
+  // (heavier) search catches up a moment later, so typing never lags.
+  const deferredSearch = useDeferredValue(searchText);
 
   const { colors } = useTheme();
   const styles = createStyles(colors);
 
   useEffect(() => {
-    const loadCatalog = async () => {
-      try {
-        const q = query(
-          collection(db, "fragrances"),
-          where("status", "==", "approved"),
-        );
-        const snapshot = await getDocs(q);
-        const items: CatalogFragrance[] = snapshot.docs.map((doc) => {
-          const data = doc.data();
-          return {
-            id: doc.id,
-            name: data.name || "",
-            brand: data.brand || "",
-            year: data.year ?? null,
-            gender: data.gender ?? null,
-            notesTop: data.notesTop || [],
-            notesMiddle: data.notesMiddle || [],
-            notesBase: data.notesBase || [],
-            accords: data.accords || [],
-          };
-        });
-        setCatalog(items);
-      } catch (err) {
+    let cancelled = false;
+    // Instant after the first time: the catalog is kept on the device.
+    // If a weekly background refresh finishes while we're open, use it.
+    loadCatalog((fresh) => {
+      if (!cancelled) setCatalog(fresh);
+    })
+      .then((items) => {
+        if (!cancelled) setCatalog(items);
+      })
+      .catch((err) => {
         console.error("Error loading catalog:", err);
-        setError("Couldn't load the fragrance catalog. Pull to retry.");
-      } finally {
-        setLoading(false);
-      }
+        if (!cancelled) {
+          setError("Couldn't load the fragrance catalog. Check your connection and try again.");
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
     };
-    loadCatalog();
   }, []);
 
-  const filteredResults = useMemo(() => {
-    const trimmed = searchText.trim().toLowerCase();
-    if (!trimmed) return [];
-
-    return catalog
-      .filter((item) => {
-        const haystack = [
-          item.name,
-          item.brand,
-          ...item.notesTop,
-          ...item.notesMiddle,
-          ...item.notesBase,
-          ...item.accords,
-        ]
-          .join(" ")
-          .toLowerCase();
-        return haystack.includes(trimmed);
-      })
-      .slice(0, MAX_RESULTS_SHOWN);
-  }, [searchText, catalog]);
+  const filteredResults = useMemo(
+    () => searchCatalog(catalog, deferredSearch, MAX_RESULTS_SHOWN),
+    [deferredSearch, catalog],
+  );
 
   // Rather than saving immediately, hand off to a confirm screen so the user
   // can attach their own photo(s) before it lands in their collection.
@@ -131,10 +103,14 @@ export default function CatalogSearchScreen() {
       />
 
       {searchText.trim().length === 0 ? (
-        <Text style={styles.hint}>
-          Start typing to search {catalog.length.toLocaleString()} fragrances.
-        </Text>
-      ) : filteredResults.length === 0 ? (
+        <View style={styles.emptyState}>
+          <Text style={styles.hint}>
+            Start typing to search {catalog.length.toLocaleString()} fragrances.
+          </Text>
+          <SuggestedFragrances title="Or start with these" />
+          <RandomPicks />
+        </View>
+      ) : filteredResults.length === 0 && deferredSearch === searchText ? (
         <Text style={styles.hint}>
           No matches. Try a different name, brand, or note — or add it manually
           instead.
@@ -149,6 +125,12 @@ export default function CatalogSearchScreen() {
               style={styles.resultRow}
               onPress={() => handleSelect(item)}
             >
+              <FragranceImage
+                name={item.name}
+                brand={item.brand}
+                accords={item.accords}
+                style={styles.thumb}
+              />
               <View style={styles.resultText}>
                 <Text style={styles.resultName}>{item.name}</Text>
                 <Text style={styles.resultBrand}>
@@ -193,6 +175,8 @@ function createStyles(colors: ThemeColors) {
       backgroundColor: colors.inputBackground,
     },
     hint: { color: colors.tertiaryText, marginTop: 8 },
+    emptyState: { gap: 24 },
+    thumb: { width: 44, height: 44, borderRadius: 10, marginRight: 12 },
     resultRow: {
       flexDirection: "row",
       alignItems: "center",
@@ -213,6 +197,6 @@ function createStyles(colors: ThemeColors) {
       color: colors.tertiaryText,
       marginTop: 4,
     },
-    addLabel: { color: colors.accent, fontWeight: "600" },
+    addLabel: { color: colors.accentText, fontWeight: "600" },
   });
 }

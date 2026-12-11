@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 165" width="240" height="330">
+<defs><linearGradient id="g-md" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f5c3cc"/><stop offset="1" stop-color="#e48b9c"/></linearGradient></defs>
+<path d="M48 8 L72 8 L78 18 L72 34 L48 34 L42 18 Z" fill="#e9d8dc" stroke="#b89aa2" stroke-width="0.8"/>
+<path d="M48 8 L60 8 L58 34 L48 34 L42 18 Z" fill="#ffffff" fill-opacity="0.35"/>
+<rect x="48" y="34" width="24" height="10" fill="#cfd3d7"/>
+<path d="M60 44 C52 36 40 38 42 46 C44 52 54 50 60 46 Z" fill="#7c8590"/>
+<path d="M60 44 C68 36 80 38 78 46 C76 52 66 50 60 46 Z" fill="#7c8590"/>
+<path d="M58 46 L54 58 L58 57 Z M62 46 L66 58 L62 57 Z" fill="#6a737d"/>
+<circle cx="60" cy="45" r="3" fill="#5f6770"/>
+<rect x="26" y="52" width="68" height="98" rx="4" fill="#f7e3e7" stroke="#c9a1aa" stroke-width="1"/>
+<rect x="30" y="56" width="60" height="90" rx="2" fill="url(#g-md)"/>
+<rect x="40" y="86" width="40" height="12" fill="#ffffff" fill-opacity="0.55"/>
+<path d="M45 92 Q47.0 91.2 49 92 Q51.0 92.8 53 92 Q55.0 91.2 57 92 Q59.0 92.8 61 92 Q63.0 91.2 65 92 Q67.0 92.8 69 92 Q71.0 91.2 73 92" fill="none" stroke="#7a3b4a" stroke-width="1.4" stroke-linecap="round"/>
+<rect x="31" y="58" width="3" height="82" rx="1.5" fill="#ffffff" fill-opacity="0.5"/>
+</svg>

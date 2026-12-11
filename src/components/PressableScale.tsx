@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import { Pressable, StyleProp, ViewStyle } from "react-native";
+import { AccessibilityRole, Pressable, StyleProp, ViewStyle } from "react-native";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -12,6 +12,8 @@ type Props = {
   style?: StyleProp<ViewStyle>;
   disabled?: boolean;
   scaleTo?: number;
+  accessibilityLabel?: string;
+  accessibilityRole?: AccessibilityRole;
 };
 
 export function PressableScale({
@@ -20,17 +22,21 @@ export function PressableScale({
   style,
   disabled = false,
   scaleTo = 0.95,
+  accessibilityLabel,
+  accessibilityRole,
 }: Props) {
   const scale = useSharedValue(1);
 
   const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
+    transform: [{ scale: scale.get() }],
   }));
 
   return (
     <Pressable
       onPress={onPress}
       disabled={disabled}
+      accessibilityLabel={accessibilityLabel}
+      accessibilityRole={accessibilityRole}
       onPressIn={() => {
         scale.set(withSpring(scaleTo, { damping: 15, stiffness: 300 }));
       }}

@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.mylastcode.fragranceapp",
+      "sha256_cert_fingerprints": ["E2:7E:0A:83:C9:28:E3:D1:D9:93:B2:12:F8:B1:76:BE:4D:48:8F:E5:8E:98:E2:F0:16:CC:F5:E6:BE:4B:8B:CD"]
+    }
+  }
+]

@@ -11,9 +11,9 @@ import {
   ActivityIndicator,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from "react-native";
+import { Text } from "../components/ui/Text";
 import { auth } from "../../firebaseConfig";
 import Button from "../components/ui/Button";
 import TextField from "../components/ui/TextField";

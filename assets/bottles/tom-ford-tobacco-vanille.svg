@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 165" width="240" height="330">
+<rect x="40" y="22" width="40" height="26" rx="1" fill="#4e3020"/>
+<rect x="40" y="22" width="40" height="5" fill="#6d4630"/>
+<rect x="46" y="48" width="28" height="4" fill="#b8955a"/>
+<rect x="24" y="52" width="72" height="98" rx="3" fill="#c7a27a" stroke="#6b4426" stroke-width="1.2"/>
+<rect x="29" y="57" width="62" height="84" rx="2" fill="#7a4a24"/>
+<rect x="38" y="76" width="44" height="34" fill="#d8b977"/>
+<path d="M44 87 Q46 85.8 48 87 Q50 88.2 52 87 Q54 85.8 56 87 Q58 88.2 60 87 Q62 85.8 64 87 Q66 88.2 68 87 Q70 85.8 72 87 Q74 88.2 76 87" fill="none" stroke="#3a2410" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M48 96 Q50 95.2 52 96 Q54 96.8 56 96 Q58 95.2 60 96 Q62 96.8 64 96 Q66 95.2 68 96 Q70 96.8 72 96" fill="none" stroke="#3a2410" stroke-width="1.1" stroke-linecap="round"/>
+<path d="M50 103 Q52 102.2 54 103 Q56 103.8 58 103 Q60 102.2 62 103 Q64 103.8 66 103 Q68 102.2 70 103" fill="none" stroke="#3a2410" stroke-width="1.1" stroke-linecap="round"/>
+<rect x="32" y="60" width="3" height="76" rx="1.5" fill="#ffffff" fill-opacity="0.2"/>
+</svg>

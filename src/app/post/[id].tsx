@@ -19,13 +19,13 @@ import {
   Platform,
   Pressable,
   StyleSheet,
-  Text,
-  TextInput,
   View,
 } from "react-native";
+import { Text, TextInput } from "../../components/ui/Text";
 import { auth, db } from "../../../firebaseConfig";
 import { FadeInItem } from "../../components/FadeInItem";
 import { PhotoCarousel } from "../../components/PhotoCarousel";
+import { useHiddenIds, useUndoToast } from "../../components/UndoToast";
 import Avatar from "../../components/ui/Avatar";
 import { fonts } from "../../constants/fonts";
 import { ThemeColors } from "../../constants/theme";
@@ -72,8 +72,13 @@ export default function PostDetailScreen() {
   const [loading, setLoading] = useState(true);
   const [commentText, setCommentText] = useState("");
   const [sending, setSending] = useState(false);
+  // A private account's post, opened by someone who doesn't follow them.
+  const [unavailable, setUnavailable] = useState(false);
   const listRef = useRef<FlatList>(null);
   const router = useRouter();
+  const showUndo = useUndoToast();
+  const hiddenIds = useHiddenIds();
+  const shownComments = comments.filter((c) => !hiddenIds.has(c.id));
   const myUid = auth.currentUser?.uid;
 
   const { colors } = useTheme();
@@ -106,7 +111,11 @@ export default function PostDetailScreen() {
           ).filter((c) => !blocked.has(c.userId)),
         );
       })
-      .catch((error) => console.error("Error loading post:", error))
+      .catch((error) => {
+        if (cancelled) return;
+        if (error?.code === "permission-denied") setUnavailable(true);
+        else console.error("Error loading post:", error);
+      })
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
@@ -185,18 +194,20 @@ export default function PostDetailScreen() {
     });
   };
 
-  const deleteComment = async (comment: Comment) => {
+  const deleteComment = (comment: Comment) => {
     if (!id) return;
-    try {
-      const batch = writeBatch(db);
-      batch.delete(doc(db, "posts", id, "comments", comment.id));
-      batch.update(doc(db, "posts", id), { commentCount: increment(-1) });
-      await batch.commit();
-      setComments((prev) => prev.filter((c) => c.id !== comment.id));
-    } catch (error) {
-      console.error("Error deleting comment:", error);
-      Alert.alert("Couldn't delete comment", "Please try again.");
-    }
+    showUndo({
+      message: "Comment deleted",
+      hideIds: [comment.id],
+      onCommit: async () => {
+        const batch = writeBatch(db);
+        batch.delete(doc(db, "posts", id, "comments", comment.id));
+        batch.update(doc(db, "posts", id), { commentCount: increment(-1) });
+        await batch.commit();
+        setComments((prev) => prev.filter((c) => c.id !== comment.id));
+      },
+      onError: () => Alert.alert("Couldn't delete comment", "Please try again."),
+    });
   };
 
   // Long-press a comment: delete it if it's yours (or on your post), and
@@ -207,15 +218,7 @@ export default function PostDetailScreen() {
     const deleteOption = {
       label: "Delete comment",
       destructive: true,
-      onPress: () =>
-        Alert.alert("Delete comment?", "This can't be undone.", [
-          { text: "Cancel", style: "cancel" },
-          {
-            text: "Delete",
-            style: "destructive",
-            onPress: () => deleteComment(comment),
-          },
-        ]),
+      onPress: () => deleteComment(comment),
     };
     if (comment.userId === myUid) {
       menu.openOptions([deleteOption]);
@@ -245,6 +248,18 @@ export default function PostDetailScreen() {
     );
   }
 
+  if (unavailable) {
+    return (
+      <View style={styles.centered}>
+        <Ionicons name="lock-closed" size={28} color={colors.secondaryText} />
+        <Text style={styles.unavailableTitle}>This post is private</Text>
+        <Text style={styles.unavailableText}>
+          Only people this collector has approved can see it.
+        </Text>
+      </View>
+    );
+  }
+
   const canSend = commentText.trim().length > 0 && !sending;
 
   return (
@@ -257,7 +272,7 @@ export default function PostDetailScreen() {
         ref={listRef}
         style={styles.container}
         contentContainerStyle={styles.listContent}
-        data={comments}
+        data={shownComments}
         keyExtractor={(item) => item.id}
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={
@@ -309,11 +324,11 @@ export default function PostDetailScreen() {
 
               <View style={styles.divider} />
               <Text style={styles.commentsHeading}>
-                {comments.length === 0
+                {shownComments.length === 0
                   ? "Comments"
-                  : `Comments · ${comments.length}`}
+                  : `Comments · ${shownComments.length}`}
               </Text>
-              {comments.length === 0 ? (
+              {shownComments.length === 0 ? (
                 <View style={styles.emptyComments}>
                   <Ionicons
                     name="chatbubble-outline"
@@ -400,6 +415,14 @@ function createStyles(colors: ThemeColors) {
   return StyleSheet.create({
     flex: { flex: 1, backgroundColor: colors.background },
     container: { flex: 1 },
+    unavailableTitle: { fontSize: 17, fontWeight: "700", color: colors.text, marginTop: 12 },
+    unavailableText: {
+      fontSize: 14,
+      color: colors.secondaryText,
+      textAlign: "center",
+      marginTop: 6,
+      paddingHorizontal: 32,
+    },
     centered: {
       flex: 1,
       alignItems: "center",
@@ -418,7 +441,7 @@ function createStyles(colors: ThemeColors) {
     displayName: { fontSize: 14, fontWeight: "600", color: colors.text },
     postTime: { fontSize: 12, color: colors.tertiaryText, marginTop: 1 },
     caption: {
-      fontFamily: fonts.serifSemiBold,
+      fontFamily: fonts.semiBold,
       fontSize: 16,
       color: colors.text,
       lineHeight: 22,

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 165" width="240" height="330">
+<defs><linearGradient id="g-kh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a24a22"/><stop offset="1" stop-color="#5e2410"/></linearGradient><linearGradient id="g-khc" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#e9c46a"/><stop offset="1" stop-color="#a77d2c"/></linearGradient></defs>
+<path d="M44 44 C44 26 52 14 60 12 C68 14 76 26 76 44 Z" fill="url(#g-khc)"/>
+<path d="M50 40 C50 30 54 22 60 18" fill="none" stroke="#fff3c4" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.7"/>
+<path d="M44 36 C52 32 68 32 76 36" fill="none" stroke="#8a6421" stroke-width="1"/>
+<rect x="42" y="44" width="36" height="7" fill="#b8913e"/>
+<rect x="26" y="51" width="68" height="99" rx="10" fill="url(#g-kh)" stroke="#4a1f0e" stroke-width="1.2"/>
+<path d="M40 80 C46 72 74 72 80 80 C74 88 46 88 40 80 Z" fill="none" stroke="#d6b05a" stroke-width="1.2"/>
+<path d="M46 104 Q48.0 103.1 50 104 Q52.0 104.9 54 104 Q56.0 103.1 58 104 Q60.0 104.9 62 104 Q64.0 103.1 66 104 Q68.0 104.9 70 104 Q72.0 103.1 74 104" fill="none" stroke="#e8cf8e" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="31" y="58" width="3" height="84" rx="1.5" fill="#ffffff" fill-opacity="0.25"/>
+</svg>

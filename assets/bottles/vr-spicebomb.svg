@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 165" width="240" height="330">
+<defs><linearGradient id="g-sb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4a4f56"/><stop offset="1" stop-color="#15171a"/></linearGradient></defs>
+<path d="M72 26 C86 22 92 30 88 44 L84 44 C86 34 82 29 72 31 Z" fill="#b9bfc5"/>
+<circle cx="80" cy="26" r="6" fill="none" stroke="#c9ced3" stroke-width="2.4"/>
+<rect x="48" y="22" width="24" height="22" rx="3" fill="#a9afb5"/>
+<rect x="48" y="22" width="24" height="4" rx="2" fill="#d3d7db"/>
+<rect x="46" y="44" width="28" height="10" fill="#7d838a"/>
+<path d="M60 54 C84 54 96 72 96 100 C96 130 82 152 60 152 C38 152 24 130 24 100 C24 72 36 54 60 54 Z" fill="url(#g-sb)" stroke="#16181b" stroke-width="1.2"/>
+<path d="M44 62 L44 146" fill="none" stroke="#000000" stroke-width="1.2" stroke-opacity="0.35"/>
+<path d="M60 62 L60 146" fill="none" stroke="#000000" stroke-width="1.2" stroke-opacity="0.35"/>
+<path d="M76 62 L76 146" fill="none" stroke="#000000" stroke-width="1.2" stroke-opacity="0.35"/>
+<path d="M26 84 L94 84" fill="none" stroke="#000000" stroke-width="1.2" stroke-opacity="0.35"/>
+<path d="M26 106 L94 106" fill="none" stroke="#000000" stroke-width="1.2" stroke-opacity="0.35"/>
+<path d="M26 128 L94 128" fill="none" stroke="#000000" stroke-width="1.2" stroke-opacity="0.35"/>
+<rect x="32" y="72" width="3" height="54" rx="1.5" fill="#ffffff" fill-opacity="0.22"/>
+</svg>

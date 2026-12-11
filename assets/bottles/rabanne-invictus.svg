@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 165" width="240" height="330">
+<defs><linearGradient id="g-inv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9e3ec"/><stop offset="1" stop-color="#8ea4ba"/></linearGradient></defs>
+<rect x="48" y="12" width="24" height="22" rx="3" fill="#c9ced3"/>
+<rect x="48" y="12" width="24" height="4" rx="2" fill="#e6e9ec"/>
+<rect x="44" y="34" width="32" height="8" rx="2" fill="#a8aeb5"/>
+<path d="M30 42 L90 42 L84 112 C82 122 72 126 60 126 C48 126 38 122 36 112 Z" fill="url(#g-inv)" stroke="#4d5a68" stroke-width="1"/>
+<path d="M30 50 C18 52 16 72 32 80" fill="none" stroke="#b7bec6" stroke-width="4" stroke-linecap="round"/>
+<path d="M90 50 C102 52 104 72 88 80" fill="none" stroke="#b7bec6" stroke-width="4" stroke-linecap="round"/>
+<rect x="52" y="126" width="16" height="10" fill="#a8aeb5"/>
+<rect x="38" y="136" width="44" height="14" rx="3" fill="#c9ced3"/>
+<rect x="38" y="136" width="44" height="4" rx="2" fill="#e6e9ec"/>
+<path d="M46 76 Q48.0 75.0 50 76 Q52.0 77.0 54 76 Q56.0 75.0 58 76 Q60.0 77.0 62 76 Q64.0 75.0 66 76 Q68.0 77.0 70 76 Q72.0 75.0 74 76" fill="none" stroke="#f4f7fa" stroke-width="1.6" stroke-linecap="round"/>
+<rect x="38" y="48" width="3" height="60" rx="1.5" fill="#ffffff" fill-opacity="0.35"/>
+</svg>

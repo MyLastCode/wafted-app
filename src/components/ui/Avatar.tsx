@@ -1,5 +1,6 @@
 import { LinearGradient } from "expo-linear-gradient";
-import { Image, Text } from "react-native";
+import { Text } from "./Text";
+import RemoteImage from "../RemoteImage";
 import { gradientFor } from "../../constants/theme";
 
 type Props = {
@@ -13,9 +14,10 @@ export default function Avatar({ name, photoURL, size = 48 }: Props) {
 
   if (photoURL) {
     return (
-      <Image
-        source={{ uri: photoURL }}
+      <RemoteImage
+        uri={photoURL}
         style={{ width: size, height: size, borderRadius: radius }}
+        accessibilityLabel={name ? `${name}'s photo` : undefined}
       />
     );
   }

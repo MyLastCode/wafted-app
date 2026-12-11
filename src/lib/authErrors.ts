@@ -20,6 +20,14 @@ const MESSAGES: Record<string, string> = {
   "auth/password-does-not-meet-requirements":
     "That password doesn't meet the requirements. Try a longer one with letters and numbers.",
 
+  // Google / Apple sign-in
+  "auth/account-exists-with-different-credential":
+    "An account with this email already exists. Log in with your email and password instead.",
+  "auth/operation-not-allowed":
+    "This sign-in method isn't available right now.",
+  "auth/user-mismatch":
+    "That's a different account from the one you're signed in with.",
+
   // Re-entering your password (e.g. before deleting your account)
   "auth/requires-recent-login": "Please log out and back in, then try again.",
 

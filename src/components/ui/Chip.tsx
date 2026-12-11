@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Text } from "./Text";
 import { useTheme } from "../../context/ThemeContext";
 
 type Props = {
@@ -51,6 +52,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 7,
     borderRadius: 18,
+    borderCurve: "continuous",
   },
   dot: { width: 8, height: 8, borderRadius: 4 },
 });

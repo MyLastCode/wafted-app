@@ -1,6 +1,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { ScrollView, StyleSheet, View } from "react-native";
+import { Text } from "../components/ui/Text";
 import Button from "../components/ui/Button";
 import { useTheme } from "../context/ThemeContext";
 import { TERMS_ACCEPTED_KEY } from "./signup";
@@ -9,8 +10,8 @@ import { TERMS_ACCEPTED_KEY } from "./signup";
 // iubenda connector) before you publish the app.
 const SECTIONS = [
   {
-    title: "1. Using Scented Roots",
-    body: "Scented Roots lets you catalog fragrances, share posts, and follow other collectors. You are responsible for the content you post and for keeping your account secure.",
+    title: "1. Using wafted",
+    body: "wafted lets you catalog fragrances, share posts, and follow other collectors. You are responsible for the content you post and for keeping your account secure.",
   },
   {
     title: "2. Your content",

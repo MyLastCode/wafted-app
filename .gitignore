@@ -44,3 +44,12 @@ yarn-error.*
 # Firebase CLI
 firebase-debug.log
 firestore-debug.log
+
+# Firebase CLI deploy cache
+.firebase/
+
+# Figma exports (kept locally, not in git)
+design/
+
+# Firebase emulator logs
+*-debug.log

@@ -90,6 +90,9 @@ export type RecommendedFragrance = {
   brand: string;
   photoURL: string | null;
   reason: string | null;
+  // For the aura and bottle tint on the tile.
+  accords: string[];
+  notes?: string;
 };
 
 // Fetches catalog entries sharing the user's top accords, then ranks them
@@ -110,6 +113,9 @@ export async function recommendFragrances(
     query(
       collection(db, "fragrances"),
       where("accords", "array-contains-any", variants.slice(0, 30)),
+      // Catalog entries only: personal bottles share this collection and
+      // the rules won't run a query that could include private ones.
+      where("status", "==", "approved"),
       limit(80),
     ),
   );
@@ -140,6 +146,8 @@ export async function recommendFragrances(
           brand: data.brand || "",
           photoURL: data.photoURL || null,
           reason: reason ? capitalize(reason) : null,
+          accords: Array.isArray(data.accords) ? data.accords : [],
+          notes: typeof data.notes === "string" ? data.notes : undefined,
         },
       };
     })

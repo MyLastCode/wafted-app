@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 165" width="240" height="330">
+<defs><linearGradient id="g-margiela-by-the-fireplace" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b06a32"/><stop offset="1" stop-color="#6e3a17"/></linearGradient></defs>
+<rect x="44" y="14" width="32" height="30" rx="3" fill="#e7e3dc" stroke="#b8b2a6" stroke-width="0.8"/>
+<rect x="47" y="17" width="3" height="24" rx="1.5" fill="#ffffff" fill-opacity="0.6"/>
+<rect x="47" y="44" width="26" height="8" fill="#cfcac0"/>
+<rect x="26" y="52" width="68" height="98" rx="5" fill="#f4f2ee" stroke="#a9a49a" stroke-width="1"/>
+<rect x="29" y="56" width="62" height="90" rx="3" fill="url(#g-margiela-by-the-fireplace)"/>
+<rect x="35" y="74" width="50" height="46" rx="1" fill="#f8f6f1"/>
+<rect x="37.5" y="76.5" width="45" height="41" fill="none" stroke="#b9b2a5" stroke-width="0.6"/>
+<path d="M42 86 Q44.0 85.1 46 86 Q48.0 86.9 50 86 Q52.0 85.1 54 86 Q56.0 86.9 58 86 Q60.0 85.1 62 86 Q64.0 86.9 66 86 Q68.0 85.1 70 86 Q72.0 86.9 74 86" fill="none" stroke="#2e2b26" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M42 95 Q44.0 94.3 46 95 Q48.0 95.7 50 95 Q52.0 94.3 54 95 Q56.0 95.7 58 95 Q60.0 94.3 62 95 Q64.0 95.7 66 95" fill="none" stroke="#2e2b26" stroke-width="1.1" stroke-linecap="round"/>
+<path d="M42 103 Q44.0 102.4 46 103 Q48.0 103.6 50 103 Q52.0 102.4 54 103 Q56.0 103.6 58 103 Q60.0 102.4 62 103 Q64.0 103.6 66 103 Q68.0 102.4 70 103 Q72.0 103.6 74 103 Q76.0 102.4 78 103" fill="none" stroke="#5a564d" stroke-width="1" stroke-linecap="round"/>
+<path d="M42 110 Q44.0 109.4 46 110 Q48.0 110.6 50 110 Q52.0 109.4 54 110 Q56.0 110.6 58 110 Q60.0 109.4 62 110" fill="none" stroke="#5a564d" stroke-width="1" stroke-linecap="round"/>
+<rect x="31" y="58" width="3" height="80" rx="1.5" fill="#ffffff" fill-opacity="0.45"/>
+</svg>

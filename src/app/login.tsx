@@ -1,14 +1,17 @@
-import { Ionicons } from "@expo/vector-icons";
-import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { signInWithEmailAndPassword } from "firebase/auth";
 import { useState } from "react";
-import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, ScrollView, StyleSheet, View } from "react-native";
 import { auth } from "../../firebaseConfig";
+import SocialSignInButtons from "../components/SocialSignInButtons";
+import { TopoHero } from "../components/topo/TopoHero";
 import Button from "../components/ui/Button";
+import { Text } from "../components/ui/Text";
 import TextField from "../components/ui/TextField";
 import { useTheme } from "../context/ThemeContext";
 import { authErrorMessage } from "../lib/authErrors";
+
+const HEADLINE = ["Every scent\nleaves a trail."];
 
 export default function LoginScreen() {
   const router = useRouter();
@@ -40,58 +43,55 @@ export default function LoginScreen() {
       contentContainerStyle={{ flexGrow: 1 }}
       keyboardShouldPersistTaps="handled"
     >
-      <LinearGradient colors={["#1E120C", "#D08A52"]} style={styles.hero}>
-        <Ionicons
-          name="flask-outline"
-          size={120}
-          color="rgba(255,255,255,0.25)"
-          style={styles.heroIcon}
-        />
-        <Text style={styles.heroLabel}>MY COLLECTION</Text>
-        <Text style={styles.heroTitle}>Curate your{"\n"}scent story.</Text>
-      </LinearGradient>
+      <TopoHero phrases={HEADLINE} />
 
+      {/* Solid form area: nothing animates behind the inputs. */}
       <View style={styles.form}>
-        <Text style={[styles.title, { color: colors.text }]}>Log In</Text>
-        <Text style={[styles.subtitle, { color: colors.secondaryText }]}>
-          Welcome back to your collection.
-        </Text>
-
         <TextField
           placeholder="Email"
+          accessibilityLabel="Email"
           value={email}
           onChangeText={setEmail}
           autoCapitalize="none"
           keyboardType="email-address"
           autoComplete="email"
+          textContentType="emailAddress"
         />
         <TextField
           placeholder="Password"
+          accessibilityLabel="Password"
           value={password}
           onChangeText={setPassword}
           secureTextEntry
           autoComplete="password"
+          textContentType="password"
         />
         <Text
-          style={[styles.forgot, { color: colors.accent }]}
+          style={[styles.forgot, { color: colors.accentText }]}
           onPress={() =>
             router.push({
               pathname: "/forgot-password",
               params: email.trim() ? { email: email.trim() } : {},
             })
           }
+          accessibilityRole="link"
           suppressHighlighting
         >
           Forgot password?
         </Text>
 
-        <Button title="Log In" onPress={handleLogin} loading={loading} />
+        <Button title="Log In" onPress={handleLogin} loading={loading} glow />
+
+        <SocialSignInButtons />
 
         <Text
-          style={[styles.toggle, { color: colors.accent }]}
+          style={[styles.toggle, { color: colors.secondaryText }]}
           onPress={() => router.push("/signup")}
+          accessibilityRole="link"
+          suppressHighlighting
         >
-          Don&apos;t have an account? Sign up
+          Don&apos;t have an account?{" "}
+          <Text style={[styles.toggleAction, { color: colors.accentText }]}>Sign up</Text>
         </Text>
       </View>
     </ScrollView>
@@ -99,27 +99,15 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  hero: { height: 340, padding: 24, justifyContent: "flex-end" },
-  heroIcon: { position: "absolute", alignSelf: "center", top: 90 },
-  heroLabel: {
-    position: "absolute",
-    top: 70,
-    left: 24,
-    color: "rgba(255,255,255,0.85)",
-    fontSize: 11,
-    fontWeight: "600",
-    letterSpacing: 1.6,
-  },
-  heroTitle: { color: "#fff", fontSize: 36, fontWeight: "700", lineHeight: 44 },
-  form: { padding: 20, paddingTop: 28, gap: 14 },
-  title: { fontSize: 28, fontWeight: "700" },
-  subtitle: { fontSize: 14, marginTop: -8 },
-  toggle: { textAlign: "center", fontSize: 14, marginTop: 6 },
+  form: { padding: 20, paddingTop: 24, paddingBottom: 32, gap: 14 },
+  toggle: { textAlign: "center", fontSize: 14, marginTop: 6, paddingVertical: 12 },
+  toggleAction: { fontWeight: "500" },
   forgot: {
     alignSelf: "flex-end",
     fontSize: 14,
-    fontWeight: "600",
+    fontWeight: "500",
     marginTop: -4,
-    paddingVertical: 4,
+    paddingVertical: 12,
+    paddingLeft: 12,
   },
 });

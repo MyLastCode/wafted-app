@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 165" width="240" height="330">
+<defs><linearGradient id="g-ahs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6f0f8"/><stop offset="1" stop-color="#b9cfe1"/></linearGradient></defs>
+<rect x="44" y="12" width="32" height="30" rx="5" fill="#f4f5f6" stroke="#c3c8cd" stroke-width="0.8"/>
+<rect x="47" y="15" width="3" height="22" rx="1.5" fill="#ffffff" fill-opacity="0.8"/>
+<rect x="47" y="42" width="26" height="7" fill="#c9ced3"/>
+<rect x="32" y="49" width="56" height="101" rx="10" fill="#eef3f7" stroke="#a7b0b9" stroke-width="1"/>
+<rect x="35" y="52" width="50" height="94" rx="8" fill="url(#g-ahs)"/>
+<rect x="40" y="88" width="40" height="20" rx="1" fill="#ffffff" fill-opacity="0.85"/>
+<path d="M45 97 Q47.0 96.2 49 97 Q51.0 97.8 53 97 Q55.0 96.2 57 97 Q59.0 97.8 61 97 Q63.0 96.2 65 97 Q67.0 97.8 69 97 Q71.0 96.2 73 97" fill="none" stroke="#1c1c1c" stroke-width="1.4" stroke-linecap="round"/>
+<rect x="37" y="55" width="3" height="86" rx="1.5" fill="#ffffff" fill-opacity="0.6"/>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 165" width="240" height="330">
+<defs><linearGradient id="g-bgw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8f1e2"/><stop offset="1" stop-color="#ecdcbb"/></linearGradient></defs>
+<circle cx="60" cy="26" r="15" fill="#121214"/>
+<circle cx="55" cy="21" r="4" fill="#ffffff" fill-opacity="0.18"/>
+<rect x="50" y="40" width="20" height="10" fill="#e8e5df"/>
+<rect x="30" y="50" width="60" height="100" rx="8" fill="#f6f4ef" stroke="#b5b0a6" stroke-width="1"/>
+<rect x="34" y="54" width="52" height="92" rx="6" fill="url(#g-bgw)"/>
+<rect x="30" y="88" width="60" height="24" fill="#ffffff"/>
+<path d="M42 96 Q44.0 95.2 46 96 Q48.0 96.8 50 96 Q52.0 95.2 54 96 Q56.0 96.8 58 96 Q60.0 95.2 62 96 Q64.0 96.8 66 96 Q68.0 95.2 70 96 Q72.0 96.8 74 96 Q76.0 95.2 78 96" fill="none" stroke="#121214" stroke-width="1.6" stroke-linecap="round"/>
+<path d="M48 104 Q50.0 103.4 52 104 Q54.0 104.6 56 104 Q58.0 103.4 60 104 Q62.0 104.6 64 104 Q66.0 103.4 68 104 Q70.0 104.6 72 104" fill="none" stroke="#121214" stroke-width="1" stroke-linecap="round"/>
+<rect x="35" y="56" width="3" height="28" rx="1.5" fill="#ffffff" fill-opacity="0.6"/>
+<rect x="35" y="116" width="3" height="26" rx="1.5" fill="#ffffff" fill-opacity="0.6"/>
+</svg>

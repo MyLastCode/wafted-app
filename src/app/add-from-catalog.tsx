@@ -10,15 +10,20 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Text,
   View,
 } from "react-native";
+import { Text } from "../components/ui/Text";
 import { auth, db } from "../../firebaseConfig";
+import { useAddReward } from "../components/liveliness/AddReward";
 import Button from "../components/ui/Button";
 import Chip from "../components/ui/Chip";
 import { radii } from "../constants/theme";
 import { useTheme } from "../context/ThemeContext";
+import { auraFamilies } from "../lib/accordProfile";
+import { isOnboarding } from "../lib/onboarding";
+import { getMyPrivacy } from "../lib/privacy";
 import { uploadImage } from "../lib/cloudinary";
+import { getCachedCollection } from "../services/collectionCache";
 
 type CatalogFragrance = {
   name: string;
@@ -40,6 +45,7 @@ export default function AddFromCatalogScreen() {
   const [photoURL, setPhotoURL] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const celebrate = useAddReward();
 
   useEffect(() => {
     const load = async () => {
@@ -101,9 +107,27 @@ export default function AddFromCatalogScreen() {
         createdAt: new Date(),
         userId: user.uid,
         catalogFragranceId: id,
+        private: await getMyPrivacy(),
       });
-      router.dismissAll();
-      router.replace("/");
+      if (isOnboarding()) {
+        // Back to the welcome checklist, which ticks off its last step.
+        router.dismissTo("/onboarding");
+      } else {
+        router.dismissAll();
+        router.replace("/");
+      }
+      // Bottle flies to the Collection tab, +1, mist, toast.
+      celebrate({
+        families: auraFamilies({
+          accords: fragrance.accords,
+          notesTop: fragrance.notesTop,
+          notesMiddle: fragrance.notesMiddle,
+          notesBase: fragrance.notesBase,
+        }),
+        count: (getCachedCollection()?.fragrances.length ?? 0) + 1,
+        name: fragrance.name,
+        brand: fragrance.brand,
+      });
     } catch (e: any) {
       Alert.alert("Couldn't add fragrance", e.message);
       setSaving(false);
@@ -189,7 +213,7 @@ export default function AddFromCatalogScreen() {
         </Text>
       )}
       <Text
-        style={[styles.link, { color: colors.accent, fontWeight: "500" }]}
+        style={[styles.link, { color: colors.accentText, fontWeight: "500" }]}
         onPress={() => handleAdd(false)}
       >
         Add without a photo

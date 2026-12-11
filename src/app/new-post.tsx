@@ -16,10 +16,10 @@ import {
   Image,
   ScrollView,
   StyleSheet,
-  Text,
   TouchableOpacity,
   View,
 } from "react-native";
+import { Text } from "../components/ui/Text";
 import { auth, db } from "../../firebaseConfig";
 import { AnimatedPressable } from "../components/AnimatedPressable";
 import TextField from "../components/ui/TextField";
@@ -149,6 +149,8 @@ export default function NewPostScreen() {
           photoURLs: photos,
           commentCount: 0,
           createdAt: new Date(),
+          // Private accounts' posts are only for approved followers.
+          private: profileData.private === true,
         });
       }
 

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 165" width="240" height="330">
+<defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e1a3f"/><stop offset="0.65" stop-color="#284b98"/><stop offset="1" stop-color="#3d63b5"/></linearGradient></defs>
+<rect x="46" y="10" width="28" height="9" rx="3" fill="#1a1c21" stroke="#3a3f48" stroke-width="0.8"/>
+<rect x="46" y="19" width="28" height="9" rx="3" fill="#1a1c21" stroke="#3a3f48" stroke-width="0.8"/>
+<rect x="46" y="28" width="28" height="9" rx="3" fill="#1a1c21" stroke="#3a3f48" stroke-width="0.8"/>
+<rect x="46" y="37" width="28" height="9" rx="3" fill="#1a1c21" stroke="#3a3f48" stroke-width="0.8"/>
+<rect x="49" y="11" width="3" height="34" rx="1.5" fill="#ffffff" fill-opacity="0.12"/>
+<rect x="44" y="46" width="32" height="5" rx="1" fill="#c3c8ce"/>
+<rect x="30" y="51" width="60" height="102" rx="9" fill="#cfd8e3" stroke="#8392a5" stroke-width="1"/>
+<rect x="33" y="54" width="54" height="86" rx="7" fill="url(#g)"/>
+<path d="M44 78 Q46.0 76.2 48 78 Q50.0 79.8 52 78 Q54.0 76.2 56 78 Q58.0 79.8 60 78 Q62.0 76.2 64 78 Q66.0 79.8 68 78 Q70.0 76.2 72 78 Q74.0 79.8 76 78" fill="none" stroke="#f4f6fa" stroke-width="2.2" stroke-linecap="round"/>
+<path d="M53 127 Q55.0 125.6 57 127 Q59.0 128.4 61 127 Q63.0 125.6 65 127" fill="none" stroke="#f4f6fa" stroke-width="1.6" stroke-linecap="round"/>
+<rect x="37" y="58" width="3" height="76" rx="1.5" fill="#ffffff" fill-opacity="0.18"/>
+<rect x="33" y="140" width="54" height="10" rx="3" fill="#b7c3d2"/>
+</svg>

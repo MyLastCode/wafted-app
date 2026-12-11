@@ -1,12 +1,15 @@
 import { FirebaseError } from "firebase/app";
 import { useState } from "react";
-import { Alert, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, ScrollView, StyleSheet, View } from "react-native";
+import { Text } from "../components/ui/Text";
 import Button from "../components/ui/Button";
 import TextField from "../components/ui/TextField";
 import { ThemeColors } from "../constants/theme";
 import { useTheme } from "../context/ThemeContext";
 import { authErrorMessage } from "../lib/authErrors";
+import { auth } from "../../firebaseConfig";
 import { deleteAccount } from "../lib/deleteAccount";
+import { primaryProvider, SignInCancelled } from "../lib/socialAuth";
 
 export default function DeleteAccountScreen() {
   const { colors } = useTheme();
@@ -14,15 +17,23 @@ export default function DeleteAccountScreen() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
+  // Google/Apple accounts have no password; they confirm via that sign-in.
+  const provider = auth.currentUser ? primaryProvider(auth.currentUser) : null;
+  const social = provider === "google" || provider === "apple";
+  const providerName = provider === "apple" ? "Apple" : "Google";
 
   const runDelete = async () => {
     setError(null);
     setDeleting(true);
     try {
-      await deleteAccount(password);
+      await deleteAccount(social ? undefined : password);
       // The root layout notices the signed-out state and opens Login.
       Alert.alert("Account deleted", "Your account and data have been removed.");
     } catch (e) {
+      if (e instanceof SignInCancelled) {
+        setDeleting(false);
+        return;
+      }
       console.error("Error deleting account:", e);
       const code = e instanceof FirebaseError ? e.code : "";
       setError(
@@ -38,7 +49,7 @@ export default function DeleteAccountScreen() {
   };
 
   const confirm = () => {
-    if (!password) return setError("Enter your password to continue.");
+    if (!social && !password) return setError("Enter your password to continue.");
     Alert.alert(
       "Delete your account?",
       "This permanently deletes your account and everything you've added. It can't be undone.",
@@ -70,16 +81,29 @@ export default function DeleteAccountScreen() {
           </Text>
         ))}
       </View>
-      <Text style={styles.body}>Enter your password to confirm it&apos;s you.</Text>
-
-      <TextField
-        placeholder="Password"
-        value={password}
-        onChangeText={setPassword}
-        secureTextEntry
-        autoComplete="current-password"
-        error={error}
-      />
+      {social ? (
+        <>
+          <Text style={styles.body}>
+            You&apos;ll sign in with {providerName} once more to confirm
+            it&apos;s you.
+          </Text>
+          {error ? <Text style={styles.error}>{error}</Text> : null}
+        </>
+      ) : (
+        <>
+          <Text style={styles.body}>
+            Enter your password to confirm it&apos;s you.
+          </Text>
+          <TextField
+            placeholder="Password"
+            value={password}
+            onChangeText={setPassword}
+            secureTextEntry
+            autoComplete="current-password"
+            error={error}
+          />
+        </>
+      )}
 
       <Button
         title="Delete my account"
@@ -99,5 +123,6 @@ function createStyles(colors: ThemeColors) {
     title: { fontSize: 20, fontWeight: "700", color: colors.text },
     body: { fontSize: 15, color: colors.secondaryText, lineHeight: 22 },
     list: { gap: 4, paddingLeft: 4 },
+    error: { fontSize: 13, color: colors.error },
   });
 }

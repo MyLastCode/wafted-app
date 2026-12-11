@@ -18,6 +18,11 @@ import {
   WriteBatch,
 } from "firebase/firestore";
 import { auth, db } from "../../firebaseConfig";
+import {
+  primaryProvider,
+  reauthenticateWithProvider,
+  revokeAppleToken,
+} from "./socialAuth";
 
 // Runs `add` for each item, committing in batches of `size`.
 // (A Firestore batch can hold at most 500 writes.)
@@ -34,12 +39,17 @@ async function commitInChunks<T>(
 }
 
 // Deleting a document in Firestore does NOT delete its subcollections, so
-// a post's comments have to be removed first or they'd be left behind.
+// a post's comments and spritzes have to be removed first or they'd be
+// left behind.
 export async function deletePostWithComments(postId: string) {
-  const comments = await getDocs(collection(db, "posts", postId, "comments"));
+  const [comments, spritzes] = await Promise.all([
+    getDocs(collection(db, "posts", postId, "comments")),
+    getDocs(collection(db, "posts", postId, "spritzes")),
+  ]);
   // Small batches: the security rules look up the post for each delete,
   // and rules allow only a limited number of lookups per batch.
   await commitInChunks(comments.docs, (batch, d) => batch.delete(d.ref), 10);
+  await commitInChunks(spritzes.docs, (batch, d) => batch.delete(d.ref), 10);
   await deleteDoc(doc(db, "posts", postId));
 }
 
@@ -48,7 +58,7 @@ export async function deletePostWithComments(postId: string) {
 async function decrementIfExists(
   batch: WriteBatch,
   ref: DocumentReference,
-  field: "followerCount" | "followingCount" | "commentCount",
+  field: "followerCount" | "followingCount" | "commentCount" | "spritzCount",
 ) {
   if ((await getDoc(ref)).exists()) {
     batch.update(ref, { [field]: increment(-1) });
@@ -58,16 +68,35 @@ async function decrementIfExists(
 // Permanently deletes the signed-in user's account and everything they
 // created. Photos uploaded to Cloudinary are not removed (unsigned uploads
 // can't delete); clear them in the Cloudinary console if needed.
-export async function deleteAccount(password: string) {
+// Email accounts pass their password; Google/Apple accounts pass nothing
+// and confirm through the provider's sign-in sheet instead.
+export async function deleteAccount(password?: string) {
   const user = auth.currentUser;
-  if (!user?.email) throw new Error("You're not signed in.");
+  if (!user) throw new Error("You're not signed in.");
 
   // 1. Confirm it's really them. Firebase also requires a recent sign-in
   //    before it lets an account be deleted.
-  await reauthenticateWithCredential(
-    user,
-    EmailAuthProvider.credential(user.email, password),
-  );
+  const provider = primaryProvider(user);
+  if (provider === "google" || provider === "apple") {
+    const { appleAuthorizationCode } = await reauthenticateWithProvider(
+      user,
+      provider,
+    );
+    // Apple requires the Sign in with Apple link to be revoked. Do it before
+    // deleting anything, so a failure leaves the account intact to retry.
+    if (provider === "apple") {
+      if (!appleAuthorizationCode) {
+        throw new Error("Apple didn't return an authorization code.");
+      }
+      await revokeAppleToken(appleAuthorizationCode);
+    }
+  } else {
+    if (!user.email || !password) throw new Error("Password required.");
+    await reauthenticateWithCredential(
+      user,
+      EmailAuthProvider.credential(user.email, password),
+    );
+  }
   const uid = user.uid;
 
   // 2. Their posts, including everyone's comments on them.
@@ -89,6 +118,18 @@ export async function deleteAccount(password: string) {
     // comment.ref.parent is the comments collection; its parent is the post.
     const postRef = comment.ref.parent.parent;
     if (postRef) await decrementIfExists(batch, postRef, "commentCount");
+    await batch.commit();
+  }
+
+  // 3b. Their spritzes on other people's posts.
+  const spritzes = await getDocs(
+    query(collectionGroup(db, "spritzes"), where("userId", "==", uid)),
+  );
+  for (const spritz of spritzes.docs) {
+    const batch = writeBatch(db);
+    batch.delete(spritz.ref);
+    const postRef = spritz.ref.parent.parent;
+    if (postRef) await decrementIfExists(batch, postRef, "spritzCount");
     await batch.commit();
   }
 
@@ -125,12 +166,23 @@ export async function deleteAccount(password: string) {
     await batch.commit();
   }
 
-  // 6. Their block list, then their profile.
+  // 6. Their "Wearing today" stories.
+  const stories = await getDocs(
+    query(collection(db, "stories"), where("userId", "==", uid)),
+  );
+  await commitInChunks(stories.docs, (batch, d) => batch.delete(d.ref), 400);
+
+  // 7. Their block list, then their profile, then their @username (the
+  //    rules only release a handle once the profile no longer shows it).
   const blocks = await getDocs(collection(db, "users", uid, "blocks"));
   await commitInChunks(blocks.docs, (batch, d) => batch.delete(d.ref), 400);
+  const username = (await getDoc(doc(db, "users", uid))).data()?.username;
   await deleteDoc(doc(db, "users", uid));
+  if (typeof username === "string" && username) {
+    await deleteDoc(doc(db, "usernames", username)).catch(() => {});
+  }
 
-  // 7. Finally the login itself. This signs them out, and the root layout
+  // 8. Finally the login itself. This signs them out, and the root layout
   //    sends them back to the login screen.
   await deleteUser(user);
 }
