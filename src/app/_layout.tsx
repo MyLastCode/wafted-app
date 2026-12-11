@@ -1,24 +1,23 @@
-import {
-  Inter_400Regular,
-  Inter_600SemiBold,
-  Inter_700Bold,
-  useFonts,
-} from "@expo-google-fonts/inter";
+import { useFonts } from "expo-font";
 import { Href, Stack, usePathname, useRouter, useSegments } from "expo-router";
 import * as NativeSplash from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { onAuthStateChanged, User } from "firebase/auth";
 import { useEffect, useRef, useState } from "react";
-import { View } from "react-native";
+import { AppState, View } from "react-native";
 import { auth } from "../../firebaseConfig";
 import { SettingsButton } from "../components/SettingsButton";
 import SplashScreen from "../components/SplashScreen";
+import { WelcomeBack } from "../components/WelcomeBack";
 import { AddRewardProvider } from "../components/liveliness/AddReward";
 import { UndoToastProvider } from "../components/UndoToast";
+import { fontAssets, fonts } from "../constants/fonts";
 import { ThemeProvider, useTheme } from "../context/ThemeContext";
 import { clearBlockedCache } from "../lib/moderation";
 import { refreshOnboarding, resetOnboarding, useOnboardingStatus } from "../lib/onboarding";
 import { backfillMyContentPrivacy, clearPrivacyCache } from "../lib/privacy";
+import { clearActivity, isSessionExpired, markActive } from "../lib/sessionActivity";
+import { signOutEverywhere } from "../lib/socialAuth";
 import { loadCatalog } from "../services/catalogCache";
 import { clearCollectionCache } from "../services/collectionCache";
 import { clearFeedCache, fetchFeed } from "../services/feedCache";
@@ -57,15 +56,36 @@ function RootLayoutNav() {
   const pendingLink = useRef<string | null>(null);
   const { theme, colors } = useTheme();
   const onboarding = useOnboardingStatus(user?.uid);
+  // Welcome Back covers launches that restore a saved session; a fresh
+  // sign-in from the Login screen goes straight on.
+  const firstAuthEvent = useRef(true);
+  const [welcome, setWelcome] = useState<"off" | "loading" | "finished">("off");
 
-  const [fontsLoaded] = useFonts({
-    Inter_400Regular,
-    Inter_600SemiBold,
-    Inter_700Bold,
-  });
+  const [fontsLoaded] = useFonts(fontAssets);
 
   useEffect(() => {
-    return onAuthStateChanged(auth, (firebaseUser) => {
+    return onAuthStateChanged(auth, async (firebaseUser) => {
+      if (firebaseUser) {
+        // Saved session from a previous launch: only keep it if the app was
+        // opened in the last 30 days. Signing out fires this listener again
+        // with null, which takes the user to the login screen.
+        if (await isSessionExpired()) {
+          try {
+            await signOutEverywhere();
+            return;
+          } catch (e) {
+            // Don't leave the app stuck on the splash screen; let them in.
+            console.error("Inactivity sign-out failed:", e);
+          }
+        }
+        markActive();
+      } else {
+        clearActivity();
+      }
+      if (firstAuthEvent.current) {
+        firstAuthEvent.current = false;
+        if (firebaseUser?.emailVerified) setWelcome("loading");
+      }
       setUser(firebaseUser);
       if (firebaseUser) {
         refreshOnboarding(firebaseUser.uid);
@@ -86,6 +106,20 @@ function RootLayoutNav() {
       }
       setInitializing(false);
     });
+  }, []);
+
+  // Coming back from the background also counts as opening the app. If it sat
+  // in the background past the limit, sign out instead.
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", async (state) => {
+      if (state !== "active" || !auth.currentUser) return;
+      if (await isSessionExpired()) {
+        signOutEverywhere().catch((e) => console.error("Inactivity sign-out failed:", e));
+      } else {
+        markActive();
+      }
+    });
+    return () => sub.remove();
   }, []);
 
   useEffect(() => {
@@ -126,6 +160,10 @@ function RootLayoutNav() {
 
   if (!fontsLoaded) return null;
 
+  // Stays up after it finishes until we know where to send them.
+  const showWelcome =
+    welcome === "loading" || (welcome === "finished" && !!user && onboarding === "unknown");
+
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       <StatusBar style={initializing || theme === "dark" ? "light" : "dark"} />
@@ -133,7 +171,7 @@ function RootLayoutNav() {
         screenOptions={{
           headerStyle: { backgroundColor: colors.background },
           headerTintColor: colors.text,
-          headerTitleStyle: { fontWeight: "800", fontSize: 20 },
+          headerTitleStyle: { fontFamily: fonts.semiBold, fontSize: 20 },
           headerShadowVisible: false,
           headerBackButtonDisplayMode: "minimal",
           contentStyle: { backgroundColor: colors.background },
@@ -202,6 +240,14 @@ function RootLayoutNav() {
           options={{ title: "Wearing Today", animation: "slide_from_bottom" }}
         />
         <Stack.Screen
+          name="year-in-scent"
+          options={{
+            headerShown: false,
+            presentation: "fullScreenModal",
+            animation: "fade",
+          }}
+        />
+        <Stack.Screen
           name="story/[userId]"
           options={{
             headerShown: false,
@@ -210,7 +256,9 @@ function RootLayoutNav() {
           }}
         />
       </Stack>
-      {initializing || (user?.emailVerified && onboarding === "unknown") ? (
+      {showWelcome ? (
+        <WelcomeBack onDone={() => setWelcome("finished")} />
+      ) : initializing || (user?.emailVerified && onboarding === "unknown") ? (
         <SplashScreen />
       ) : null}
     </View>

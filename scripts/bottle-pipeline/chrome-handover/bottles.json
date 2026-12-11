@@ -3,385 +3,924 @@
     "key": "ariana-grande-cloud",
     "brand": "Ariana Grande",
     "name": "Cloud",
-    "images": [],
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s2809499-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P512494"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.50384.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Ariana-Grande/Cloud-50384.html"
+      },
+      {
+        "url": "https://www.sephora.com/productimages/sku/s2809416-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P512494"
+      }
+    ],
     "note": ""
   },
   {
     "key": "armaf-club-de-nuit-intense-man",
     "brand": "Armaf",
     "name": "Club de Nuit Intense Man",
-    "images": [],
-    "note": ""
+    "images": [
+      {
+        "url": "https://perfumania.com/cdn/shop/files/Armaf_clubdenuit_intense_Man_B.jpg?v=1789745194",
+        "page": "https://perfumania.com/products/club-de-nuit-intense-eau-de-toilette-spray-for-men"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.34696.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Armaf/Club-de-Nuit-Intense-Man-34696.html"
+      }
+    ],
+    "note": "Perfumania photo not checked; its filename ends in _B, so it may show the box beside the bottle."
   },
   {
     "key": "armani-acqua-di-gio",
     "brand": "Giorgio Armani",
     "name": "Acqua di Gio",
-    "images": [],
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s397299-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P12430"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.410.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Giorgio-Armani/Acqua-di-Gio-410.html"
+      },
+      {
+        "url": "https://www.sephora.com/productimages/sku/s397281-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P12430"
+      }
+    ],
     "note": ""
   },
   {
     "key": "armani-code",
     "brand": "Giorgio Armani",
     "name": "Armani Code",
-    "images": [],
-    "note": ""
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s2644979-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P505214"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.79263.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Giorgio-Armani/Armani-Code-Eau-de-Toilette-79263.html"
+      },
+      {
+        "url": "https://www.sephora.com/productimages/sku/s2644961-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P505214"
+      }
+    ],
+    "note": "Current (2023) Armani Code EDT bottle; if the app shows the older ribbed bottle, these won't match."
   },
   {
     "key": "armani-stronger-with-you",
     "brand": "Giorgio Armani",
     "name": "Emporio Armani Stronger With You",
-    "images": [],
-    "note": ""
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s1977628-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P421783"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.45258.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Giorgio-Armani/Emporio-Armani-Stronger-With-You-45258.html"
+      },
+      {
+        "url": "https://www.sephora.com/productimages/sku/s1977636-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P421783"
+      }
+    ],
+    "note": "Fragrantica page is the original 2017 EDT."
   },
   {
     "key": "azzaro-the-most-wanted",
     "brand": "Azzaro",
     "name": "The Most Wanted",
-    "images": [],
-    "note": ""
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s2651230-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P503817"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.66826.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Azzaro/The-Most-Wanted-66826.html"
+      }
+    ],
+    "note": "Sephora sells it as 'The Most Wanted Eau de Parfum Intense'; Fragrantica lists that as the original The Most Wanted."
   },
   {
     "key": "burberry-her",
     "brand": "Burberry",
     "name": "Burberry Her",
-    "images": [],
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s2160455-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P437631"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.51694.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Burberry/Burberry-Her-51694.html"
+      },
+      {
+        "url": "https://www.sephora.com/productimages/sku/s2160455-av-4202603121101378180700-zoom.jpg",
+        "page": "https://www.sephora.com/product/P437631"
+      }
+    ],
     "note": ""
   },
   {
     "key": "byredo-gypsy-water",
     "brand": "Byredo",
     "name": "Gypsy Water",
-    "images": [],
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s2924587-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P519897"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.3575.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Byredo/Gypsy-Water-3575.html"
+      }
+    ],
     "note": ""
   },
   {
     "key": "carolina-herrera-good-girl",
     "brand": "Carolina Herrera",
     "name": "Good Girl",
-    "images": [],
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s1960707-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P420533"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.39681.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Carolina-Herrera/Good-Girl-39681.html"
+      },
+      {
+        "url": "https://www.sephora.com/productimages/sku/s1967124-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P420533"
+      }
+    ],
     "note": ""
   },
   {
     "key": "ch-bad-boy",
     "brand": "Carolina Herrera",
     "name": "Bad Boy",
-    "images": [],
+    "images": [
+      {
+        "url": "https://perfumania.com/cdn/shop/files/Carolina_Herrera_Bad_Boy.jpg?v=1773849384",
+        "page": "https://perfumania.com/products/bad-boy-carolina-herrera-for-men-edt"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.55449.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Carolina-Herrera/Bad-Boy-55449.html"
+      }
+    ],
     "note": ""
   },
   {
     "key": "chanel-allure-homme-sport",
     "brand": "Chanel",
     "name": "Allure Homme Sport",
-    "images": [],
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s772608-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P70400"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.607.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Chanel/Allure-Homme-Sport-607.html"
+      },
+      {
+        "url": "https://www.sephora.com/productimages/sku/s772616-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P70400"
+      }
+    ],
     "note": ""
   },
   {
     "key": "chanel-bleu-de-chanel",
     "brand": "Chanel",
     "name": "Bleu de Chanel",
-    "images": [],
-    "note": ""
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s1695972-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P394949"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.25967.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Chanel/Bleu-de-Chanel-Eau-de-Parfum-25967.html"
+      }
+    ],
+    "note": "EDP bottle (looks the same as the EDT apart from the label)."
   },
   {
     "key": "chanel-coco-mademoiselle",
     "brand": "Chanel",
     "name": "Coco Mademoiselle",
-    "images": [],
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s513168-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P12495"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.611.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Chanel/Coco-Mademoiselle-611.html"
+      },
+      {
+        "url": "https://www.sephora.com/productimages/sku/s513176-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P12495"
+      }
+    ],
     "note": ""
   },
   {
     "key": "chanel-no-5",
     "brand": "Chanel",
     "name": "Chanel No 5 Parfum",
-    "images": [],
-    "note": ""
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s465690-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P65510"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.28711.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Chanel/Chanel-No-5-Parfum-28711.html"
+      }
+    ],
+    "note": "Sephora photo is the EDP bottle (Sephora US doesn't list the Parfum); the Fragrantica photo is the Parfum itself, same shape, smaller."
   },
   {
     "key": "creed-aventus",
     "brand": "Creed",
     "name": "Aventus",
-    "images": [],
-    "note": ""
+    "images": [
+      {
+        "url": "https://www.creedfragrances.co.uk/cdn/shop/files/Aventus_100ml_Desktop_1.jpg?v=1788440033",
+        "page": "https://www.creedfragrances.co.uk/products/aventus"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.9828.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Creed/Aventus-9828.html"
+      }
+    ],
+    "note": "Creed is changing its packaging; the Creed-site photo may show the new bottle, Fragrantica the older one."
   },
   {
     "key": "creed-green-irish-tweed",
     "brand": "Creed",
     "name": "Green Irish Tweed",
-    "images": [],
-    "note": ""
+    "images": [
+      {
+        "url": "https://www.creedfragrances.co.uk/cdn/shop/files/Green_Irish_Tweed_100ml_Desktop_1.jpg?v=1788443090",
+        "page": "https://www.creedfragrances.co.uk/products/green-irish-tweed"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.474.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Creed/Green-Irish-Tweed-474.html"
+      }
+    ],
+    "note": "Creed is changing its packaging; the Creed-site photo may show the new bottle, Fragrantica the older one."
   },
   {
     "key": "creed-silver-mountain-water",
     "brand": "Creed",
     "name": "Silver Mountain Water",
-    "images": [],
-    "note": ""
+    "images": [
+      {
+        "url": "https://www.creedfragrances.co.uk/cdn/shop/files/Silver_Mountain_Water_100ml_Desktop_1.jpg?v=1788444697",
+        "page": "https://www.creedfragrances.co.uk/products/silver-mountain-water"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.472.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Creed/Silver-Mountain-Water-472.html"
+      }
+    ],
+    "note": "Creed is changing its packaging; the Creed-site photo may show the new bottle, Fragrantica the older one."
   },
   {
     "key": "dg-light-blue",
     "brand": "Dolce&Gabbana",
     "name": "Light Blue",
-    "images": [],
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s2863280-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P516183"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.485.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Dolce-Gabbana/Light-Blue-485.html"
+      }
+    ],
     "note": ""
   },
   {
     "key": "dior-homme-intense",
     "brand": "Dior",
     "name": "Dior Homme Intense 2025",
-    "images": [],
-    "note": ""
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s2939486-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P524935"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.101596.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Dior/Dior-Homme-Intense-2025-101596.html"
+      }
+    ],
+    "note": "Sephora's current Dior Homme Intense listing (assumed to be the 2025 version)."
   },
   {
     "key": "dior-jadore",
     "brand": "Dior",
     "name": "J'adore",
-    "images": [],
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s2836880-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P6430"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.210.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Dior/J-adore-210.html"
+      }
+    ],
     "note": ""
   },
   {
     "key": "dior-miss-dior",
     "brand": "Dior",
     "name": "Miss Dior",
-    "images": [],
-    "note": ""
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s3008331-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P525938"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.68905.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Dior/Miss-Dior-Eau-de-Parfum-2021-68905.html"
+      },
+      {
+        "url": "https://www.sephora.com/productimages/sku/s2998409-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P525938"
+      }
+    ],
+    "note": "Dior reformulated the EDP in 2026 and changed only the bow (narrower, flatter); Sephora may show either bow, Fragrantica shows the 2021 one."
   },
   {
     "key": "dior-sauvage",
     "brand": "Dior",
     "name": "Sauvage",
-    "images": [],
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s1739317-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P400057"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.31861.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Dior/Sauvage-31861.html"
+      },
+      {
+        "url": "https://www.sephora.com/productimages/sku/s1739325-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P400057"
+      }
+    ],
     "note": ""
   },
   {
     "key": "gucci-bloom",
     "brand": "Gucci",
     "name": "Gucci Bloom",
-    "images": [],
-    "note": ""
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s1964857-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P422093"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.44894.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Gucci/Gucci-Bloom-44894.html"
+      },
+      {
+        "url": "https://www.sephora.com/productimages/sku/s1964840-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P422093"
+      }
+    ],
+    "note": "Default Sephora image is the travel spray; these are the full-size bottle."
   },
   {
     "key": "hermes-terre-dhermes",
     "brand": "Hermès",
     "name": "Terre d'Hermès",
-    "images": [],
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s915447-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P375120"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.17.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Hermes/Terre-d-Hermes-17.html"
+      }
+    ],
     "note": ""
   },
   {
     "key": "initio-side-effect",
     "brand": "Initio Parfums Prives",
     "name": "Side Effect",
-    "images": [],
+    "images": [
+      {
+        "url": "https://us.initioparfums.com/cdn/shop/files/SIDEEFFECT_MasterProductPackshot_8713eda8-0884-482b-a35c-a88fbbaf7fba.png?v=1763732676",
+        "page": "https://us.initioparfums.com/products/side-effect"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.42260.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Initio-Parfums-Prives/Side-Effect-42260.html"
+      }
+    ],
     "note": ""
   },
   {
     "key": "jpg-le-beau",
     "brand": "Jean Paul Gaultier",
     "name": "Le Beau",
-    "images": [],
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s2822476-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P513768"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.55785.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Jean-Paul-Gaultier/Le-Beau-55785.html"
+      }
+    ],
     "note": ""
   },
   {
     "key": "jpg-le-male",
     "brand": "Jean Paul Gaultier",
     "name": "Le Male",
-    "images": [],
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s2022820-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P510785"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.430.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Jean-Paul-Gaultier/Le-Male-430.html"
+      }
+    ],
     "note": ""
   },
   {
     "key": "jpg-ultra-male",
     "brand": "Jean Paul Gaultier",
     "name": "Ultra Male",
-    "images": [],
-    "note": ""
+    "images": [
+      {
+        "url": "https://medias.jeanpaulgaultier.com/cdn-cgi/image/width=3840,quality=90,format=avif/medias/sys_master/images/h84/h90/9530414661662/9530414596126/9530414596126.png",
+        "page": "https://www.jeanpaulgaultier.com/us/en_US/p/range-le-male/ultra-male-eau-de-toilette-intense-000000000065119981"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.30947.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Jean-Paul-Gaultier/Ultra-Male-30947.html"
+      }
+    ],
+    "note": "JPG now sells it as 'Eau de Toilette Intense' in the same torso bottle; JPG photo is served as AVIF, change format=avif to format=png in the URL if it won't open."
   },
   {
     "key": "kayali-vanilla-28",
     "brand": "Kayali Fragrances",
     "name": "Vanilla | 28",
-    "images": [],
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s2163970-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P439406"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.52616.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Kayali-Fragrances/Vanilla-28-52616.html"
+      }
+    ],
     "note": ""
   },
   {
     "key": "lancome-la-vie-est-belle",
     "brand": "Lancôme",
     "name": "La Vie Est Belle",
-    "images": [],
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s1459981-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P375939"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.14982.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Lancome/La-Vie-Est-Belle-14982.html"
+      }
+    ],
     "note": ""
   },
   {
     "key": "lattafa-khamrah",
     "brand": "Lattafa Perfumes",
     "name": "Khamrah",
-    "images": [],
-    "note": ""
+    "images": [
+      {
+        "url": "https://perfumania.com/cdn/shop/files/Lataffa_Khamarah_m_34_b.png?v=1779390313",
+        "page": "https://perfumania.com/products/lattafa-khamrah-eau-de-parfum-unisex-fragrance"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.75805.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Lattafa-Perfumes/Khamrah-75805.html"
+      }
+    ],
+    "note": "Perfumania photo not checked; its filename ends in _b, so it may show the box beside the bottle."
   },
   {
     "key": "le-labo-santal-33",
     "brand": "Le Labo",
     "name": "Santal 33",
-    "images": [],
+    "images": [
+      {
+        "url": "https://i8.amplience.net/i/liberty/322898-1001225081-1?$hi-res$",
+        "page": "https://www.libertylondon.com/uk/santal-33-eau-de-parfum-100ml-322898.html"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.12201.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Le-Labo/Santal-33-12201.html"
+      }
+    ],
     "note": ""
   },
   {
     "key": "marc-jacobs-daisy",
     "brand": "Marc Jacobs",
     "name": "Daisy",
-    "images": [],
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s1029958-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P191858"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.1361.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Marc-Jacobs/Daisy-1361.html"
+      }
+    ],
     "note": ""
   },
   {
     "key": "margiela-by-the-fireplace",
     "brand": "Maison Martin Margiela",
     "name": "By the Fireplace",
-    "images": [],
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s1788058-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P404758"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.31623.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Maison-Martin-Margiela/By-the-Fireplace-31623.html"
+      }
+    ],
     "note": ""
   },
   {
     "key": "margiela-jazz-club",
     "brand": "Maison Martin Margiela",
     "name": "Jazz Club",
-    "images": [],
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s1602259-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P385350"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.20541.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Maison-Martin-Margiela/Jazz-Club-20541.html"
+      }
+    ],
     "note": ""
   },
   {
     "key": "mfk-baccarat-rouge-540",
     "brand": "Maison Francis Kurkdjian",
     "name": "Baccarat Rouge 540",
-    "images": [],
+    "images": [
+      {
+        "url": "https://www.franciskurkdjian.com/dw/image/v2/BJSB_PRD/on/demandware.static/-/Sites-mfk-master-catalog/default/dwa46019b3/BACCARAT_ROUGE_540/FRAGRANCE/3700559603116_BR540_EDP_70ML_1.png?sw=640&sh=640&strip=false",
+        "page": "https://www.franciskurkdjian.com/us-en/p/baccarat-rouge-540-eau-de-parfum-RA12232.html"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.33519.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Maison-Francis-Kurkdjian/Baccarat-Rouge-540-33519.html"
+      }
+    ],
     "note": ""
   },
   {
     "key": "montblanc-explorer",
     "brand": "Montblanc",
     "name": "Explorer",
-    "images": [],
+    "images": [
+      {
+        "url": "https://perfumania.com/cdn/shop/products/ExplorerEaudeParfumSprayforMenbyMontblanc.jpg?v=1652815577",
+        "page": "https://perfumania.com/products/montblanc-explorer-cologne-mens-eau-de-parfum"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.52002.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Montblanc/Explorer-52002.html"
+      }
+    ],
     "note": ""
   },
   {
     "key": "mugler-alien",
     "brand": "Mugler",
     "name": "Alien",
-    "images": [],
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s1040815-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P196516"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.707.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Mugler/Alien-707.html"
+      }
+    ],
     "note": ""
   },
   {
     "key": "mugler-angel",
     "brand": "Mugler",
     "name": "Angel",
-    "images": [],
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s7179-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P9864"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.704.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Mugler/Angel-704.html"
+      }
+    ],
     "note": ""
   },
   {
     "key": "pdm-delina",
     "brand": "Parfums de Marly",
     "name": "Delina",
-    "images": [],
+    "images": [
+      {
+        "url": "https://perfumania.com/cdn/shop/files/delina.webp?v=1712063645",
+        "page": "https://perfumania.com/products/delina-eau-de-parfum-spray-for-women-by-parfums-de-marly"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.43871.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Parfums-de-Marly/Delina-43871.html"
+      }
+    ],
     "note": ""
   },
   {
     "key": "pdm-layton",
     "brand": "Parfums de Marly",
     "name": "Layton",
-    "images": [],
+    "images": [
+      {
+        "url": "https://perfumania.com/cdn/shop/files/layton.webp?v=1715781611",
+        "page": "https://perfumania.com/products/parfums-de-marly-layton-eau-de-parfum-spray-for-men"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.39314.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Parfums-de-Marly/Layton-39314.html"
+      }
+    ],
     "note": ""
   },
   {
     "key": "prada-luna-rossa-carbon",
     "brand": "Prada",
     "name": "Luna Rossa Carbon Eau de Parfum",
-    "images": [],
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s2967503-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P522139"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.127045.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Prada/Luna-Rossa-Carbon-Eau-de-Parfum-127045.html"
+      }
+    ],
     "note": ""
   },
   {
     "key": "rabanne-1-million",
     "brand": "Rabanne",
     "name": "1 Million",
-    "images": [],
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s1200773-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P269120"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.3747.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Rabanne/1-Million-3747.html"
+      }
+    ],
     "note": ""
   },
   {
     "key": "rabanne-invictus",
     "brand": "Rabanne",
     "name": "Invictus",
-    "images": [],
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s1605906-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P389110"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.18471.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Rabanne/Invictus-18471.html"
+      }
+    ],
     "note": ""
   },
   {
     "key": "tom-ford-lost-cherry",
     "brand": "Tom Ford",
     "name": "Lost Cherry",
-    "images": [],
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s2101293-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P436489"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.51411.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Tom-Ford/Lost-Cherry-51411.html"
+      }
+    ],
     "note": ""
   },
   {
     "key": "tom-ford-oud-wood",
     "brand": "Tom Ford",
     "name": "Oud Wood",
-    "images": [],
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s1565902-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P393167"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.1826.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Tom-Ford/Oud-Wood-1826.html"
+      }
+    ],
     "note": ""
   },
   {
     "key": "tom-ford-tobacco-vanille",
     "brand": "Tom Ford",
     "name": "Tobacco Vanille",
-    "images": [],
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s1449289-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P393151"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.1825.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Tom-Ford/Tobacco-Vanille-1825.html"
+      }
+    ],
     "note": ""
   },
   {
     "key": "valentino-born-in-roma-donna",
     "brand": "Valentino",
     "name": "Valentino Donna Born In Roma",
-    "images": [],
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s2249696-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P449116"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.55805.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Valentino/Valentino-Donna-Born-In-Roma-55805.html"
+      }
+    ],
     "note": ""
   },
   {
     "key": "valentino-born-in-roma-uomo",
     "brand": "Valentino",
     "name": "Valentino Uomo Born in Roma",
-    "images": [],
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s2302099-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P452943"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.55963.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Valentino/Valentino-Uomo-Born-in-Roma-55963.html"
+      }
+    ],
     "note": ""
   },
   {
     "key": "versace-eros",
     "brand": "Versace",
     "name": "Eros",
-    "images": [],
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s1513225-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P382751"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.16657.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Versace/Eros-16657.html"
+      }
+    ],
     "note": ""
   },
   {
     "key": "vr-flowerbomb",
     "brand": "Viktor&Rolf",
     "name": "Flowerbomb",
-    "images": [],
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s1377159-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P255506"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.1460.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Viktor-Rolf/Flowerbomb-1460.html"
+      }
+    ],
     "note": ""
   },
   {
     "key": "vr-spicebomb",
     "brand": "Viktor&Rolf",
     "name": "Spicebomb",
-    "images": [],
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s1463207-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P376737"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.13857.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Viktor-Rolf/Spicebomb-13857.html"
+      }
+    ],
     "note": ""
   },
   {
     "key": "ysl-black-opium",
     "brand": "Yves Saint Laurent",
     "name": "Black Opium",
-    "images": [],
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s1688852-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P394534"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.25324.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Yves-Saint-Laurent/Black-Opium-25324.html"
+      }
+    ],
     "note": ""
   },
   {
     "key": "ysl-libre",
     "brand": "Yves Saint Laurent",
     "name": "Libre",
-    "images": [],
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s2249746-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P448102"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.56077.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Yves-Saint-Laurent/Libre-56077.html"
+      }
+    ],
     "note": ""
   },
   {
     "key": "ysl-y",
     "brand": "Yves Saint Laurent",
     "name": "Y Eau de Parfum",
-    "images": [],
+    "images": [
+      {
+        "url": "https://www.sephora.com/productimages/sku/s2099885-main-zoom.jpg",
+        "page": "https://www.sephora.com/product/P436005"
+      },
+      {
+        "url": "https://fimgs.net/mdimg/perfume-thumbs/375x500.50757.2x.jpg",
+        "page": "https://www.fragrantica.com/perfume/Yves-Saint-Laurent/Y-Eau-de-Parfum-50757.html"
+      }
+    ],
     "note": ""
   }
 ]
