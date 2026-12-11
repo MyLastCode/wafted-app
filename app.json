@@ -28,7 +28,7 @@
       "package": "com.mylastcode.fragranceapp"
     },
     "web": {
-      "output": "static",
+      "output": "single",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
